@@ -1,0 +1,8 @@
+Dec 20 11:00:01 server sshd[3001]: Accepted password for ali from 192.168.1.10 port 53001 ssh2
+GARBAGE LINE WITH NO TIMESTAMP OR FORMAT
+Dec 20 11:01:12 server sshd[3002]: Failed password for ahmad from 192.168.1.15 port 53002 ssh2
+
+2026-12-20 corrupted-entry ??? 999.999.999.999
+Dec 20 11:02:05 server sshd[3003]: Accepted password for ahmad from 192.168.1.15 port 53003 ssh2
+[WARN] incomplete sshd log line without ip or user
+Dec 20 11:03:40 server sshd[3004]: Failed password for ayesha from 192.168.1.22 port 53004 ssh2

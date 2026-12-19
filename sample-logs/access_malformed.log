@@ -1,0 +1,8 @@
+192.168.1.10 - - [20/Dec/2026:11:00:10 +0500] "GET /index.html HTTP/1.1" 200 1420
+NOT A VALID ACCESS LOG LINE
+192.168.1.15 - - [20/Dec/2026:11:01:22 +0500] "GET /dashboard HTTP/1.1" 200 3210
+
+192.168.1.22 - - [bad-date] "BROKEN" abc xyz
+192.168.1.18 - - [20/Dec/2026:11:03:05 +0500] "GET /reports HTTP/1.1" 200 2048
+### random comment / truncated line
+192.168.1.10 - - [20/Dec/2026:11:04:19 +0500] "POST /logout HTTP/1.1" 302 0

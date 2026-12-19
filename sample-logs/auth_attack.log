@@ -1,0 +1,10 @@
+Dec 20 10:00:05 server sshd[2010]: Accepted password for ali from 192.168.1.10 port 52001 ssh2
+Dec 20 10:01:10 server sshd[2014]: Failed password for admin from 203.0.113.45 port 44100 ssh2
+Dec 20 10:01:18 server sshd[2015]: Failed password for admin from 203.0.113.45 port 44101 ssh2
+Dec 20 10:01:25 server sshd[2016]: Failed password for root from 203.0.113.45 port 44102 ssh2
+Dec 20 10:01:33 server sshd[2017]: Failed password for admin from 203.0.113.45 port 44103 ssh2
+Dec 20 10:01:41 server sshd[2018]: Failed password for root from 203.0.113.45 port 44104 ssh2
+Dec 20 10:01:49 server sshd[2019]: Failed password for admin from 203.0.113.45 port 44105 ssh2
+Dec 20 10:01:55 server sshd[2020]: Failed password for admin from 203.0.113.45 port 44106 ssh2
+Dec 20 10:02:02 server sshd[2021]: Accepted password for admin from 203.0.113.45 port 44107 ssh2
+Dec 20 10:03:15 server sshd[2025]: Accepted password for ahmad from 192.168.1.15 port 52040 ssh2
