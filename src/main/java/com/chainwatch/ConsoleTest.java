@@ -9,6 +9,7 @@ import com.chainwatch.model.LogEvent;
 import com.chainwatch.model.LogType;
 import com.chainwatch.model.User;
 import com.chainwatch.model.WebAccessLogEvent;
+import com.chainwatch.parser.ParseResult;
 import com.chainwatch.service.DatabaseManager;
 import com.chainwatch.service.IncidentManager;
 import com.chainwatch.service.LogImporter;
@@ -17,6 +18,10 @@ import com.chainwatch.service.UserManager;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -143,6 +148,41 @@ public class ConsoleTest {
             System.out.println("=== Negative Test (AttackChainRule present?): " + hasChainRule + " ===");
 
             // Clean DB after negative test so no test data is left behind
+            deleteDatabase();
+
+            // IntegrityChecker test: NEW -> UNCHANGED -> MODIFIED
+            System.out.println("=== IntegrityChecker Tests ===");
+            LogImporter integrityImporter = new LogImporter();
+            File authAttackFile = new File("sample-logs/auth_attack.log");
+
+            ParseResult firstImport = integrityImporter.importFile(authAttackFile, LogType.AUTH);
+            System.out.println("1. First import status: " + firstImport.getIntegrityStatus()
+                    + " | hash=" + firstImport.getFileHash());
+
+            ParseResult secondImport = integrityImporter.importFile(authAttackFile, LogType.AUTH);
+            System.out.println("2. Second import status: " + secondImport.getIntegrityStatus()
+                    + " | hash=" + secondImport.getFileHash());
+
+            File tempLog = new File("data/temp_integrity_auth.log");
+            Files.copy(
+                    authAttackFile.toPath(),
+                    tempLog.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING
+            );
+            ParseResult tempFirst = integrityImporter.importFile(tempLog, LogType.AUTH);
+            Files.writeString(
+                    tempLog.toPath(),
+                    System.lineSeparator() + "Dec 20 01:00:00 server sshd[9999]: Failed password for invalid user test from 203.0.113.45 port 55555 ssh2",
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.APPEND
+            );
+            ParseResult tempModified = integrityImporter.importFile(tempLog, LogType.AUTH);
+            System.out.println("3. Temp file before modify: " + tempFirst.getIntegrityStatus()
+                    + " -> after append: " + tempModified.getIntegrityStatus());
+
+            if (tempLog.exists()) {
+                tempLog.delete();
+            }
             deleteDatabase();
         } catch (IOException e) {
             System.out.println("Error: " + e.getMessage());

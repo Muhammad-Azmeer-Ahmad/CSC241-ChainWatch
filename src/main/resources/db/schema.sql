@@ -32,3 +32,8 @@ CREATE TABLE IF NOT EXISTS evidence (
                                         raw_line TEXT NOT NULL,
                                         FOREIGN KEY (alert_id) REFERENCES alerts(id) ON DELETE CASCADE
     );
+CREATE TABLE IF NOT EXISTS file_hashes (
+                                           path TEXT PRIMARY KEY,
+                                           sha256 TEXT NOT NULL,
+                                           imported_at TEXT DEFAULT CURRENT_TIMESTAMP
+);

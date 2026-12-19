@@ -283,4 +283,38 @@ public class DatabaseManager {
             throw new IllegalStateException("Failed to read db/schema.sql", e);
         }
     }
+    public String getStoredHash(String path) {
+        if (path == null || path.isBlank()) {
+            return null;
+        }
+        String sql = "SELECT sha256 FROM file_hashes WHERE path = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, path);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("sha256");
+                }
+                return null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to read stored hash for path: " + path, e);
+        }
+    }
+
+    public void saveHash(String path, String hash) {
+        if (path == null || path.isBlank() || hash == null || hash.isBlank()) {
+            return;
+        }
+        String sql = "INSERT INTO file_hashes (path, sha256, imported_at) VALUES (?, ?, CURRENT_TIMESTAMP) "
+                + "ON CONFLICT(path) DO UPDATE SET sha256 = excluded.sha256, imported_at = CURRENT_TIMESTAMP";
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, path);
+            stmt.setString(2, hash);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to save hash for path: " + path, e);
+        }
+    }
 }
