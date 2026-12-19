@@ -3,3 +3,4 @@ target/
 out/
 *.iml
 *.class
+data/chainwatch.db
