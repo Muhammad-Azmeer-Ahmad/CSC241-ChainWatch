@@ -20,13 +20,17 @@ public class SqlInjectionRule implements DetectionRule {
         return "SqlInjectionRule";
     }
 
+    public boolean matches(WebAccessLogEvent event) {
+        return SQLI_PATTERN.matcher(event.getUrl()).find();
+    }
+
     @Override
     public List<Alert> evaluate(List<LogEvent> events) {
         Map<String, List<LogEvent>> hitsByIp = new HashMap<>();
 
         for (LogEvent event : events) {
             if (event instanceof WebAccessLogEvent web) {
-                if (SQLI_PATTERN.matcher(web.getUrl()).find()) {
+                if (matches(web)) {
                     hitsByIp.computeIfAbsent(web.getSourceIp(), k -> new ArrayList<>()).add(web);
                 }
             }

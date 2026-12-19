@@ -20,13 +20,17 @@ public class XssRule implements DetectionRule {
         return "XssRule";
     }
 
+    public boolean matches(WebAccessLogEvent event) {
+        return XSS_PATTERN.matcher(event.getUrl()).find();
+    }
+
     @Override
     public List<Alert> evaluate(List<LogEvent> events) {
         Map<String, List<LogEvent>> hitsByIp = new HashMap<>();
 
         for (LogEvent event : events) {
             if (event instanceof WebAccessLogEvent web) {
-                if (XSS_PATTERN.matcher(web.getUrl()).find()) {
+                if (matches(web)) {
                     hitsByIp.computeIfAbsent(web.getSourceIp(), k -> new ArrayList<>()).add(web);
                 }
             }
