@@ -1,31 +1,79 @@
 package com.chainwatch.service;
 
+import com.chainwatch.detection.BruteForceRule;
+import com.chainwatch.detection.DetectionRule;
+import com.chainwatch.detection.SqlInjectionRule;
+import com.chainwatch.detection.XssRule;
 import com.chainwatch.model.Alert;
-import com.chainwatch.model.AuthLogEvent;
 import com.chainwatch.model.Incident;
 import com.chainwatch.model.IncidentStatus;
 import com.chainwatch.model.LogEvent;
 import com.chainwatch.model.Severity;
-import java.time.LocalDateTime;
+
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class IncidentManager {
-    // STUB: replace with real grouping and detection later
+    private final List<DetectionRule> rules;
+
+    public IncidentManager() {
+        this.rules = new ArrayList<>();
+        this.rules.add(new BruteForceRule());
+        this.rules.add(new SqlInjectionRule());
+        this.rules.add(new XssRule());
+    }
+
     public List<Incident> analyze(List<LogEvent> events) {
-        LocalDateTime t = LocalDateTime.now();
-        String ip = "203.0.113.45";
-        List<LogEvent> evidence = new ArrayList<>();
-        evidence.add(new AuthLogEvent(t, ip, "Failed password for admin from " + ip, 1, "admin", false));
-        evidence.add(new AuthLogEvent(t.plusSeconds(8), ip, "Failed password for admin from " + ip, 2, "admin", false));
+        Map<String, Incident> incidentsByIp = new HashMap<>();
 
-        Incident incident = new Incident(ip);
-        incident.addAlert(new Alert("BruteForceRule", ip, 5, 60, evidence));
-        incident.setRiskScore(70);
-        incident.setSeverity(Severity.HIGH);
+        for (DetectionRule rule : rules) {
+            List<Alert> alerts = rule.evaluate(events);
+            for (Alert alert : alerts) {
+                Incident incident = incidentsByIp.computeIfAbsent(alert.getSourceIp(), Incident::new);
+                incident.addAlert(alert);
+            }
+        }
 
-        List<Incident> result = new ArrayList<>();
-        result.add(incident);
+        List<Incident> result = new ArrayList<>(incidentsByIp.values());
+        for (Incident incident : result) {
+            int score = 0;
+            boolean hasAuth = false;
+            boolean hasWeb = false;
+
+            for (Alert alert : incident.getAlerts()) {
+                if ("BruteForceRule".equals(alert.getRuleName())) {
+                    score += 40;
+                    hasAuth = true;
+                } else if ("SqlInjectionRule".equals(alert.getRuleName())) {
+                    score += 35;
+                    hasWeb = true;
+                } else if ("XssRule".equals(alert.getRuleName())) {
+                    score += 25;
+                    hasWeb = true;
+                }
+            }
+
+            if (hasAuth && hasWeb) {
+                score += 20;
+            }
+            if (score > 100) {
+                score = 100;
+            }
+
+            incident.setRiskScore(score);
+            if (score >= 85) {
+                incident.setSeverity(Severity.CRITICAL);
+            } else if (score >= 60) {
+                incident.setSeverity(Severity.HIGH);
+            } else if (score >= 30) {
+                incident.setSeverity(Severity.MEDIUM);
+            } else {
+                incident.setSeverity(Severity.LOW);
+            }
+        }
+
         return result;
     }
 

@@ -1,65 +1,54 @@
 package com.chainwatch;
 
-import com.chainwatch.model.AuthLogEvent;
+import com.chainwatch.model.Alert;
+import com.chainwatch.model.Incident;
 import com.chainwatch.model.LogEvent;
 import com.chainwatch.model.LogType;
-import com.chainwatch.model.WebAccessLogEvent;
 import com.chainwatch.parser.ParseResult;
+import com.chainwatch.service.IncidentManager;
 import com.chainwatch.service.LogImporter;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ConsoleTest {
     public static void main(String[] args) {
-        File dir = new File("sample-logs");
-        File[] files = dir.listFiles();
-        if (files == null || files.length == 0) {
-            System.out.println("No files found in sample-logs/");
+        LogImporter importer = new LogImporter();
+        List<LogEvent> allEvents = new ArrayList<>();
+
+        try {
+            ParseResult authResult = importer.importFile(new File("sample-logs/auth_attack.log"), LogType.AUTH);
+            ParseResult webResult = importer.importFile(new File("sample-logs/access_attack.log"), LogType.WEB);
+
+            System.out.println("auth_attack.log: " + authResult.getEvents().size() + " parsed, skipped=" + authResult.getSkippedLines());
+            System.out.println("access_attack.log: " + webResult.getEvents().size() + " parsed, skipped=" + webResult.getSkippedLines());
+            System.out.println();
+
+            allEvents.addAll(authResult.getEvents());
+            allEvents.addAll(webResult.getEvents());
+        } catch (IOException e) {
+            System.out.println("Error: " + e.getMessage());
             return;
         }
 
-        LogImporter importer = new LogImporter();
+        IncidentManager manager = new IncidentManager();
+        List<Incident> incidents = manager.analyze(allEvents);
 
-        for (File file : files) {
-            if (!file.isFile()) {
-                continue;
-            }
+        System.out.println("=== Incidents Detected: " + incidents.size() + " ===");
+        for (Incident incident : incidents) {
+            System.out.println("IP: " + incident.getSourceIp()
+                    + " | Risk: " + incident.getRiskScore()
+                    + " | Severity: " + incident.getSeverity()
+                    + " | Status: " + incident.getStatus());
 
-            LogType type;
-            if (file.getName().toLowerCase().startsWith("auth")) {
-                type = LogType.AUTH;
-            } else {
-                type = LogType.WEB;
-            }
-
-            try {
-                ParseResult result = importer.importFile(file, type);
-                List<LogEvent> events = result.getEvents();
-
-                System.out.println("=== " + file.getName() + " (" + type + ") ===");
-                System.out.println("Events parsed: " + events.size());
-                System.out.println("Skipped lines: " + result.getSkippedLines());
-
-                int limit = Math.min(2, events.size());
-                for (int i = 0; i < limit; i++) {
-                    LogEvent e = events.get(i);
-                    if (e instanceof AuthLogEvent auth) {
-                        System.out.println("  [" + (i + 1) + "] " + auth.getTimestamp()
-                                + " | IP=" + auth.getSourceIp()
-                                + " | user=" + auth.getUsername()
-                                + " | success=" + auth.isSuccess());
-                    } else if (e instanceof WebAccessLogEvent web) {
-                        System.out.println("  [" + (i + 1) + "] " + web.getTimestamp()
-                                + " | IP=" + web.getSourceIp()
-                                + " | " + web.getMethod() + " " + web.getUrl()
-                                + " | status=" + web.getStatusCode());
-                    }
+            for (Alert alert : incident.getAlerts()) {
+                List<Integer> lines = new ArrayList<>();
+                for (LogEvent ev : alert.getEvidence()) {
+                    lines.add(ev.getLineNumber());
                 }
-                System.out.println();
-            } catch (IOException e) {
-                System.out.println("Error reading " + file.getName() + ": " + e.getMessage());
+                System.out.println("  - Alert: " + alert.getRuleName() + " | Evidence lines: " + lines);
             }
         }
     }
