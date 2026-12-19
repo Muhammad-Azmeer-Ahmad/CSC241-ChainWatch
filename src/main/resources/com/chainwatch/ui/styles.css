@@ -1,0 +1,31 @@
+﻿.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-background-color: #f4f6f9;
+}
+
+.card {
+    -fx-background-color: #ffffff;
+    -fx-padding: 32;
+    -fx-background-radius: 8;
+    -fx-border-color: #d9dee7;
+    -fx-border-radius: 8;
+}
+
+.title-label {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.error-label {
+    -fx-text-fill: #dc2626;
+    -fx-font-size: 13px;
+}
+
+.primary-button {
+    -fx-background-color: #1f2937;
+    -fx-text-fill: #ffffff;
+    -fx-padding: 8 20;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}

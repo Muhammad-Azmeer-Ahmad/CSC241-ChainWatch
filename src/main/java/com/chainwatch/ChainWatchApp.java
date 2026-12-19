@@ -1,16 +1,34 @@
 package com.chainwatch;
 
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
 import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.net.URL;
 
 public class ChainWatchApp extends Application {
     @Override
-    public void start(Stage stage) {
-        stage.setScene(new Scene(new Label("ChainWatch is running"), 400, 200));
-        stage.setTitle("ChainWatch");
-        stage.show();
+    public void start(Stage primaryStage) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/chainwatch/ui/login.fxml"));
+        Parent root = loader.load();
+
+        Scene scene = new Scene(root, 1200, 750);
+        URL cssUrl = getClass().getResource("/com/chainwatch/ui/styles.css");
+        if (cssUrl != null) {
+            scene.getStylesheets().add(cssUrl.toExternalForm());
+        }
+
+        primaryStage.setTitle("ChainWatch");
+        primaryStage.setMinWidth(1200);
+        primaryStage.setMinHeight(750);
+        primaryStage.setScene(scene);
+        primaryStage.show();
     }
-    public static void main(String[] args) { launch(args); }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
 }
