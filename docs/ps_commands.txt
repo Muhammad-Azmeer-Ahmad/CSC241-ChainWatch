@@ -1,0 +1,864 @@
+﻿Set-Content -Path "src/main/java/com/chainwatch/ConsoleTest.java" -Encoding UTF8 -Value @"
+package com.chainwatch;
+
+import com.chainwatch.model.AuthLogEvent;
+import com.chainwatch.model.LogEvent;
+import com.chainwatch.model.LogType;
+import com.chainwatch.model.WebAccessLogEvent;
+import com.chainwatch.parser.ParseResult;
+import com.chainwatch.service.LogImporter;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+
+public class ConsoleTest {
+    public static void main(String[] args) {
+        File dir = new File("sample-logs");
+        File[] files = dir.listFiles();
+        if (files == null || files.length == 0) {
+            System.out.println("No files found in sample-logs/");
+            return;
+        }
+
+        LogImporter importer = new LogImporter();
+
+        for (File file : files) {
+            if (!file.isFile()) {
+                continue;
+            }
+
+            LogType type;
+            if (file.getName().toLowerCase().startsWith("auth")) {
+                type = LogType.AUTH;
+            } else {
+                type = LogType.WEB;
+            }
+
+            try {
+                ParseResult result = importer.importFile(file, type);
+                List<LogEvent> events = result.getEvents();
+
+                System.out.println("=== " + file.getName() + " (" + type + ") ===");
+                System.out.println("Events parsed: " + events.size());
+                System.out.println("Skipped lines: " + result.getSkippedLines());
+
+                int limit = Math.min(2, events.size());
+                for (int i = 0; i < limit; i++) {
+                    LogEvent e = events.get(i);
+                    if (e instanceof AuthLogEvent auth) {
+                        System.out.println("  [" + (i + 1) + "] " + auth.getTimestamp()
+                                + " | IP=" + auth.getSourceIp()
+                                + " | user=" + auth.getUsername()
+                                + " | success=" + auth.isSuccess());
+                    } else if (e instanceof WebAccessLogEvent web) {
+                        System.out.println("  [" + (i + 1) + "] " + web.getTimestamp()
+                                + " | IP=" + web.getSourceIp()
+                                + " | " + web.getMethod() + " " + web.getUrl()
+                                + " | status=" + web.getStatusCode());
+                    }
+                }
+                System.out.println();
+            } catch (IOException e) {
+                System.out.println("Error reading " + file.getName() + ": " + e.getMessage());
+            }
+        }
+    }
+}
+"@
+cd "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Set-Content -Path "src/main/java/com/chainwatch/ConsoleTest.java" -Encoding UTF8 -Value @"
+package com.chainwatch;
+
+import com.chainwatch.model.AuthLogEvent;
+import com.chainwatch.model.LogEvent;
+import com.chainwatch.model.LogType;
+import com.chainwatch.model.WebAccessLogEvent;
+import com.chainwatch.parser.ParseResult;
+import com.chainwatch.service.LogImporter;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+
+public class ConsoleTest {
+    public static void main(String[] args) {
+        File dir = new File("sample-logs");
+        File[] files = dir.listFiles();
+        if (files == null || files.length == 0) {
+            System.out.println("No files found in sample-logs/");
+            return;
+        }
+
+        LogImporter importer = new LogImporter();
+
+        for (File file : files) {
+            if (!file.isFile()) {
+                continue;
+            }
+
+            LogType type;
+            if (file.getName().toLowerCase().startsWith("auth")) {
+                type = LogType.AUTH;
+            } else {
+                type = LogType.WEB;
+            }
+
+            try {
+                ParseResult result = importer.importFile(file, type);
+                List<LogEvent> events = result.getEvents();
+
+                System.out.println("=== " + file.getName() + " (" + type + ") ===");
+                System.out.println("Events parsed: " + events.size());
+                System.out.println("Skipped lines: " + result.getSkippedLines());
+
+                int limit = Math.min(2, events.size());
+                for (int i = 0; i < limit; i++) {
+                    LogEvent e = events.get(i);
+                    if (e instanceof AuthLogEvent auth) {
+                        System.out.println("  [" + (i + 1) + "] " + auth.getTimestamp()
+                                + " | IP=" + auth.getSourceIp()
+                                + " | user=" + auth.getUsername()
+                                + " | success=" + auth.isSuccess());
+                    } else if (e instanceof WebAccessLogEvent web) {
+                        System.out.println("  [" + (i + 1) + "] " + web.getTimestamp()
+                                + " | IP=" + web.getSourceIp()
+                                + " | " + web.getMethod() + " " + web.getUrl()
+                                + " | status=" + web.getStatusCode());
+                    }
+                }
+                System.out.println();
+            } catch (IOException e) {
+                System.out.println("Error reading " + file.getName() + ": " + e.getMessage());
+            }
+        }
+    }
+}
+"@
+mvn compile exec:java -Dexec.mainClass="com.chainwatch.ConsoleTest"
+javac -d target/classes src/main/java/com/chainwatch/model/*.java src/main/java/com/chainwatch/parser/*.java src/main/java/com/chainwatch/service/LogImporter.java src/main/java/com/chainwatch/ConsoleTest.java; java -cp target/classes com.chainwatch.ConsoleTest
+Get-ChildItem -Path src/main/java -Filter *.java -Recurse | ForEach-Object { $c = [System.IO.File]::ReadAllText($_.FullName); [System.IO.File]::WriteAllText($_.FullName, $c, [System.Text.UTF8Encoding]::new($false)) }; javac -d target/classes src/main/java/com/chainwatch/model/*.java src/main/java/com/chainwatch/parser/*.java src/main/java/com/chainwatch/service/LogImporter.java src/main/java/com/chainwatch/ConsoleTest.java; java -cp target/classes com.chainwatch.ConsoleTest
+[System.IO.File]::WriteAllText("src/main/java/com/chainwatch/model/IncidentStatus.java", "package com.chainwatch.model;`n`npublic enum IncidentStatus { NEW, INVESTIGATING, CLOSED }`n", [System.Text.UTF8Encoding]::new($false)); javac -d target/classes src/main/java/com/chainwatch/model/*.java src/main/java/com/chainwatch/parser/*.java src/main/java/com/chainwatch/service/LogImporter.java src/main/java/com/chainwatch/ConsoleTest.java; java -cp target/classes com.chainwatch.ConsoleTest
+[System.IO.File]::WriteAllText("C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch\src\main\java\com\chainwatch\model\IncidentStatus.java", "package com.chainwatch.model;`n`npublic enum IncidentStatus { NEW, INVESTIGATING, CLOSED }`n", [System.Text.UTF8Encoding]::new($false)); javac -d target/classes src/main/java/com/chainwatch/model/*.java src/main/java/com/chainwatch/parser/*.java src/main/java/com/chainwatch/service/LogImporter.java src/main/java/com/chainwatch/ConsoleTest.java; java -cp target/classes com.chainwatch.ConsoleTest
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"; Get-ChildItem -Path "$root\sample-logs" -Filter *.log | ForEach-Object { $c = [System.IO.File]::ReadAllText($_.FullName); [System.IO.File]::WriteAllText($_.FullName, $c, [System.Text.UTF8Encoding]::new($false)) }; $p = [System.IO.File]::ReadAllText("$root\src\main\java\com\chainwatch\parser\WebAccessLogParser.java"); $p = $p.Replace('(\\S+)(?:\\s+HTTP/', '(.+?)(?:\\s+HTTP/'); [System.IO.File]::WriteAllText("$root\src\main\java\com\chainwatch\parser\WebAccessLogParser.java", $p, [System.Text.UTF8Encoding]::new($false)); javac -d target/classes src/main/java/com/chainwatch/model/*.java src/main/java/com/chainwatch/parser/*.java src/main/java/com/chainwatch/service/LogImporter.java src/main/java/com/chainwatch/ConsoleTest.java; java -cp target/classes com.chainwatch.ConsoleTest
+Get-ChildItem sample-logs\*.log | ForEach-Object { $t = [IO.File]::ReadAllText($_.FullName); [IO.File]::WriteAllText($_.FullName, $t, (New-Object Text.UTF8Encoding $false)) }
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"; $p = [System.IO.File]::ReadAllText("$root\src\main\java\com\chainwatch\parser\WebAccessLogParser.java"); $p = $p.Replace('(\\S+)(?:\\s+HTTP/\\d\\.\\d)?\"\\s+(\\d{3})(?:\\s+\\d+)?.*$', '(.+?)(?:\\s+HTTP/\\d\\.\\d)?\"\\s+(\\d{3})(?:\\s+\\d+)?\\s*$'); [System.IO.File]::WriteAllText("$root\src\main\java\com\chainwatch\parser\WebAccessLogParser.java", $p, [System.Text.UTF8Encoding]::new($false)); javac -d "$root\target\classes" "$root\src\main\java\com\chainwatch\model\*.java" "$root\src\main\java\com\chainwatch\parser\*.java" "$root\src\main\java\com\chainwatch\service\LogImporter.java" "$root\src\main\java\com\chainwatch\ConsoleTest.java"; java -cp "$root\target\classes" com.chainwatch.ConsoleTest
+javac -d target/classes src/main/java/com/chainwatch/model/*.java src/main/java/com/chainwatch/parser/*.java src/main/java/com/chainwatch/detection/*.java src/main/java/com/chainwatch/service/LogImporter.java src/main/java/com/chainwatch/service/IncidentManager.java src/main/java/com/chainwatch/ConsoleTest.java; java -cp target/classes com.chainwatch.ConsoleTest
+javac -d target/classes src/main/java/com/chainwatch/model/*.java src/main/java/com/chainwatch/parser/*.java src/main/java/com/chainwatch/detection/*.java src/main/java/com/chainwatch/service/LogImporter.java src/main/java/com/chainwatch/service/IncidentManager.java src/main/java/com/chainwatch/ConsoleTest.java; java -cp target/classes com.chainwatch.ConsoleTest
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"; Get-ChildItem -Path "$root\src\main\java" -Filter *.java -Recurse | ForEach-Object { $c = [System.IO.File]::ReadAllText($_.FullName); [System.IO.File]::WriteAllText($_.FullName, $c, [System.Text.UTF8Encoding]::new($false)) }; javac -d "$root\target\classes" "$root\src\main\java\com\chainwatch\model\*.java" "$root\src\main\java\com\chainwatch\parser\*.java" "$root\src\main\java\com\chainwatch\detection\*.java" "$root\src\main\java\com\chainwatch\service\LogImporter.java" "$root\src\main\java\com\chainwatch\service\IncidentManager.java" "$root\src\main\java\com\chainwatch\ConsoleTest.java"; java -cp "$root\target\classes" com.chainwatch.ConsoleTest
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"; [System.IO.File]::WriteAllText("$root\src\main\java\com\chainwatch\ConsoleTest.java", @'
+package com.chainwatch;
+
+import com.chainwatch.model.Alert;
+import com.chainwatch.model.Incident;
+import com.chainwatch.model.LogEvent;
+import com.chainwatch.model.LogType;
+import com.chainwatch.parser.ParseResult;
+import com.chainwatch.service.IncidentManager;
+import com.chainwatch.service.LogImporter;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ConsoleTest {
+    public static void main(String[] args) {
+        LogImporter importer = new LogImporter();
+        List<LogEvent> allEvents = new ArrayList<>();
+
+        try {
+            ParseResult authResult = importer.importFile(new File("sample-logs/auth_attack.log"), LogType.AUTH);
+            ParseResult webResult = importer.importFile(new File("sample-logs/access_attack.log"), LogType.WEB);
+
+            System.out.println("auth_attack.log: " + authResult.getEvents().size() + " parsed, skipped=" + authResult.getSkippedLines());
+            System.out.println("access_attack.log: " + webResult.getEvents().size() + " parsed, skipped=" + webResult.getSkippedLines());
+            System.out.println();
+
+            allEvents.addAll(authResult.getEvents());
+            allEvents.addAll(webResult.getEvents());
+        } catch (IOException e) {
+            System.out.println("Error: " + e.getMessage());
+            return;
+        }
+
+        IncidentManager manager = new IncidentManager();
+        List<Incident> incidents = manager.analyze(allEvents);
+
+        System.out.println("=== Incidents Detected: " + incidents.size() + " ===");
+        for (Incident incident : incidents) {
+            System.out.println("IP: " + incident.getSourceIp()
+                    + " | Risk: " + incident.getRiskScore()
+                    + " | Severity: " + incident.getSeverity()
+                    + " | Status: " + incident.getStatus());
+
+            for (Alert alert : incident.getAlerts()) {
+                List<Integer> lines = new ArrayList<>();
+                for (LogEvent ev : alert.getEvidence()) {
+                    lines.add(ev.getLineNumber());
+                }
+                System.out.println("  - Alert: " + alert.getRuleName() + " | Evidence lines: " + lines);
+            }
+        }
+    }
+}
+'@, [System.Text.UTF8Encoding]::new($false)); javac -d "$root\target\classes" "$root\src\main\java\com\chainwatch\model\*.java" "$root\src\main\java\com\chainwatch\parser\*.java" "$root\src\main\java\com\chainwatch\detection\*.java" "$root\src\main\java\com\chainwatch\service\LogImporter.java" "$root\src\main\java\com\chainwatch\service\IncidentManager.java" "$root\src\main\java\com\chainwatch\ConsoleTest.java"; java -cp "$root\target\classes" com.chainwatch.ConsoleTest
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Remove-Item -Recurse -Force "$root\target\classes\com" -ErrorAction SilentlyContinue
+javac -d "$root\target\classes" "$root\src\main\java\com\chainwatch\model\*.java" "$root\src\main\java\com\chainwatch\parser\*.java" "$root\src\main\java\com\chainwatch\detection\*.java" "$root\src\main\java\com\chainwatch\service\LogImporter.java" "$root\src\main\java\com\chainwatch\service\IncidentManager.java" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) { java -cp "$root\target\classes" com.chainwatch.ConsoleTest }
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+$files = Get-ChildItem -Path "$root\src\main\java\com\chainwatch\model", "$root\src\main\java\com\chainwatch\parser", "$root\src\main\java\com\chainwatch\detection" -Filter *.java | Select-Object -ExpandProperty FullName
+$files += "$root\src\main\java\com\chainwatch\service\LogImporter.java", "$root\src\main\java\com\chainwatch\service\IncidentManager.java", "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+javac -d "$root\target\classes" $files
+if ($?) { java -cp "$root\target\classes" com.chainwatch.ConsoleTest }
+git add .; git commit -m "detection rules"; git push
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+$files = Get-ChildItem -Path "$root\src\main\java\com\chainwatch\model", "$root\src\main\java\com\chainwatch\parser", "$root\src\main\java\com\chainwatch\detection" -Filter *.java | Select-Object -ExpandProperty FullName
+$files += "$root\src\main\java\com\chainwatch\service\LogImporter.java", "$root\src\main\java\com\chainwatch\service\IncidentManager.java", "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+javac -d "$root\target\classes" $files
+if ($?) { java -cp "$root\target\classes" com.chainwatch.ConsoleTest }$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+[System.IO.File]::WriteAllText("$root\src\main\java\com\chainwatch\detection\DetectionEngine.java", @'
+package com.chainwatch.detection;
+
+import com.chainwatch.model.Alert;
+import com.chainwatch.model.LogEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class DetectionEngine {
+    private final List<DetectionRule> rules;
+
+    public DetectionEngine() {
+        this.rules = new ArrayList<>();
+        this.rules.add(new BruteForceRule());
+        this.rules.add(new SqlInjectionRule());
+        this.rules.add(new XssRule());
+    }
+
+    public List<Alert> run(List<LogEvent> events) {
+        List<Alert> alerts = new ArrayList<>();
+        for (DetectionRule rule : rules) {
+            alerts.addAll(rule.evaluate(events));
+        }
+        return alerts;
+    }
+}
+'@, [System.Text.UTF8Encoding]::new($false))
+$files = Get-ChildItem -Path "$root\src\main\java\com\chainwatch\model", "$root\src\main\java\com\chainwatch\parser", "$root\src\main\java\com\chainwatch\detection" -Filter *.java | Select-Object -ExpandProperty FullName
+$files += "$root\src\main\java\com\chainwatch\service\LogImporter.java", "$root\src\main\java\com\chainwatch\service\IncidentManager.java", "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+javac -d "$root\target\classes" $files
+if ($?) { java -cp "$root\target\classes" com.chainwatch.ConsoleTest }
+git add .; git commit -m "CorrelationRule + RiskScorer + IncidentManager"; git push
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) { java -cp "$root\target\classes" com.chainwatch.ConsoleTest }
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+cd $root
+mvn compile
+& "C:\Program Files\JetBrains\IntelliJ IDEA*\plugins\maven\lib\maven3\bin\mvn.cmd" compile
+$mvn = Get-ChildItem "C:\Program Files\JetBrains" -Recurse -Filter "mvn.cmd" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+if ($mvn) { & $mvn compile } else { Write-Host "mvn.cmd not found under Program Files\JetBrains" }
+$jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" | Select-Object -First 1 -ExpandProperty FullName
+java -cp "target/classes;$jar" com.chainwatch.ConsoleTest
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+$jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" | Select-Object -First 1 -ExpandProperty FullName
+if ($?) { java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest }
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+[System.IO.File]::WriteAllText("$root\src\main\java\com\chainwatch\ConsoleTest.java", @'
+package com.chainwatch;
+
+import com.chainwatch.model.Admin;
+import com.chainwatch.model.Alert;
+import com.chainwatch.model.AuthLogEvent;
+import com.chainwatch.model.Incident;
+import com.chainwatch.model.LogEvent;
+import com.chainwatch.model.LogType;
+import com.chainwatch.model.User;
+import com.chainwatch.model.WebAccessLogEvent;
+import com.chainwatch.service.DatabaseManager;
+import com.chainwatch.service.IncidentManager;
+import com.chainwatch.service.LogImporter;
+import com.chainwatch.service.UserManager;
+
+import java.io.File;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ConsoleTest {
+    public static void main(String[] args) {
+        LogImporter importer = new LogImporter();
+        IncidentManager manager = new IncidentManager();
+
+        try {
+            List<LogEvent> attackEvents = new ArrayList<>();
+            attackEvents.addAll(importer.importFile(new File("sample-logs/auth_attack.log"), LogType.AUTH).getEvents());
+            attackEvents.addAll(importer.importFile(new File("sample-logs/access_attack.log"), LogType.WEB).getEvents());
+
+            List<Incident> attackIncidents = manager.analyze(attackEvents);
+            System.out.println("=== Attack Logs Incidents: " + attackIncidents.size() + " ===");
+            for (Incident incident : attackIncidents) {
+                List<String> rules = new ArrayList<>();
+                for (Alert alert : incident.getAlerts()) {
+                    rules.add(alert.getRuleName());
+                }
+                System.out.println(incident.getSourceIp() + " | " + incident.getSeverity()
+                        + " | score=" + incident.getRiskScore() + " | rules=" + rules);
+            }
+
+            List<LogEvent> cleanEvents = new ArrayList<>();
+            cleanEvents.addAll(importer.importFile(new File("sample-logs/auth_clean.log"), LogType.AUTH).getEvents());
+            cleanEvents.addAll(importer.importFile(new File("sample-logs/access_clean.log"), LogType.WEB).getEvents());
+
+            List<Incident> cleanIncidents = manager.analyze(cleanEvents);
+            System.out.println("=== Clean Logs Incidents: " + cleanIncidents.size() + " ===");
+
+            // Negative test: 3 failed logins + SQLi, NO successful login -> AttackChainRule must be absent
+            String testIp = "198.51.100.99";
+            LocalDateTime base = LocalDateTime.of(2026, 12, 20, 12, 0, 0);
+            List<LogEvent> negativeEvents = new ArrayList<>();
+            negativeEvents.add(new AuthLogEvent(base, testIp, "raw1", 1, "ali", false));
+            negativeEvents.add(new AuthLogEvent(base.plusSeconds(10), testIp, "raw2", 2, "ali", false));
+            negativeEvents.add(new AuthLogEvent(base.plusSeconds(20), testIp, "raw3", 3, "ali", false));
+            negativeEvents.add(new WebAccessLogEvent(base.plusSeconds(30), testIp, "raw4", 4,
+                    "GET", "/products.php?id=1' OR '1'='1", 200));
+
+            List<Incident> negativeIncidents = manager.analyze(negativeEvents);
+            boolean hasChainRule = false;
+            for (Incident incident : negativeIncidents) {
+                for (Alert alert : incident.getAlerts()) {
+                    if ("AttackChainRule".equals(alert.getRuleName())) {
+                        hasChainRule = true;
+                    }
+                }
+            }
+            System.out.println("=== Negative Test (AttackChainRule present?): " + hasChainRule + " ===");
+        } catch (IOException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        // UserManager tests
+        System.out.println("=== UserManager Tests ===");
+        DatabaseManager db = new DatabaseManager();
+        UserManager userManager = new UserManager(db);
+
+        User u1 = userManager.login("admin", "admin123");
+        String u1Role = "null";
+        if (u1 != null) {
+            if (u1 instanceof Admin) {
+                u1Role = "ADMIN";
+            } else {
+                u1Role = "ANALYST";
+            }
+        }
+        System.out.println("1. login admin/admin123: " + u1Role);
+
+        User u2 = userManager.login("admin", "wrong");
+        System.out.println("2. login admin/wrong: " + u2);
+
+        User u3 = userManager.login("analyst", "analyst123");
+        String u3Role = "null";
+        if (u3 != null) {
+            if (u3 instanceof Admin) {
+                u3Role = "ADMIN";
+            } else {
+                u3Role = "ANALYST";
+            }
+        }
+        System.out.println("3. login analyst/analyst123: " + u3Role);
+
+        userManager.addUser("test1", "pass123", "ANALYST");
+        System.out.println("4. addUser test1 size: " + userManager.getAllUsers().size());
+
+        try {
+            userManager.addUser("test1", "pass123", "ANALYST");
+            System.out.println("5. addUser duplicate test1: NOT rejected");
+        } catch (Exception e) {
+            System.out.println("5. addUser duplicate test1: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
+
+        try {
+            userManager.addUser("test2", "", "ANALYST");
+            System.out.println("6. addUser empty password: NOT rejected");
+        } catch (Exception e) {
+            System.out.println("6. addUser empty password: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
+
+        userManager.removeUser("test1");
+        System.out.println("7. removeUser test1 size: " + userManager.getAllUsers().size());
+
+        try {
+            userManager.removeUser("admin");
+            System.out.println("8. removeUser admin (last admin): NOT rejected");
+        } catch (Exception e) {
+            System.out.println("8. removeUser admin (last admin): " + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
+
+        String countSql = "SELECT COUNT(*) FROM users";
+        try (Connection conn = db.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(countSql);
+             ResultSet rs = stmt.executeQuery()) {
+            if (rs.next()) {
+                System.out.println("users table row count: " + rs.getInt(1));
+            }
+        } catch (SQLException e) {
+            System.out.println("users table row count: ERROR - " + e.getMessage());
+        }
+    }
+}
+'@, [System.Text.UTF8Encoding]::new($false))
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" | Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+New-Item -ItemType Directory -Force -Path "$root\src\main\resources\db", "$root\target\classes\db", "$root\src\main\java\com\chainwatch\util" | Out-Null
+[System.IO.File]::WriteAllText("$root\src\main\resources\db\schema.sql", @'
+CREATE TABLE IF NOT EXISTS users (
+    username TEXT PRIMARY KEY,
+    password_hash TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    role TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS incidents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_ip TEXT NOT NULL,
+    status TEXT NOT NULL,
+    risk_score INTEGER NOT NULL,
+    severity TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS alerts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    incident_id INTEGER NOT NULL,
+    rule_name TEXT NOT NULL,
+    source_ip TEXT NOT NULL,
+    threshold INTEGER NOT NULL,
+    window_seconds INTEGER NOT NULL,
+    FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE
+);
+'@, [System.Text.UTF8Encoding]::new($false))
+Copy-Item "$root\src\main\resources\db\schema.sql" "$root\target\classes\db\schema.sql" -Force
+[System.IO.File]::WriteAllText("$root\src\main\java\com\chainwatch\util\PasswordHasher.java", @'
+package com.chainwatch.util;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.Base64;
+
+public class PasswordHasher {
+    private static final int SALT_LENGTH = 16;
+
+    public static String generateSalt() {
+        byte[] salt = new byte[SALT_LENGTH];
+        SecureRandom random = new SecureRandom();
+        random.nextBytes(salt);
+        return Base64.getEncoder().encodeToString(salt);
+    }
+
+    public static String hash(String password, String salt) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] saltBytes = Base64.getDecoder().decode(salt);
+            digest.update(saltBytes);
+            byte[] hashed = digest.digest(password.getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(hashed);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 algorithm not available", e);
+        }
+    }
+
+    public static boolean verify(String password, String salt, String expectedHash) {
+        if (password == null || salt == null || expectedHash == null) {
+            return false;
+        }
+        String computed = hash(password, salt);
+        return MessageDigest.isEqual(
+                computed.getBytes(StandardCharsets.UTF_8),
+                expectedHash.getBytes(StandardCharsets.UTF_8)
+        );
+    }
+}
+'@, [System.Text.UTF8Encoding]::new($false))
+[System.IO.File]::WriteAllText("$root\src\main\java\com\chainwatch\service\DatabaseManager.java", @'
+package com.chainwatch.service;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+public class DatabaseManager {
+    private static final String DB_URL = "jdbc:sqlite:data/chainwatch.db";
+
+    public DatabaseManager() {
+        ensureDataDirectory();
+        initializeSchema();
+    }
+
+    public Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(DB_URL);
+    }
+
+    private void ensureDataDirectory() {
+        File dir = new File("data");
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
+    }
+
+    private void initializeSchema() {
+        String schemaSql = loadSchemaSql();
+        String[] statements = schemaSql.split(";");
+
+        try (Connection conn = getConnection()) {
+            for (String raw : statements) {
+                String sql = raw.trim();
+                if (!sql.isEmpty()) {
+                    try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                        stmt.execute();
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to initialize database schema", e);
+        }
+    }
+
+    private String loadSchemaSql() {
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("db/schema.sql")) {
+            if (in == null) {
+                throw new IllegalStateException("Could not find db/schema.sql on classpath");
+            }
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb.append(line).append("\n");
+                }
+            }
+            return sb.toString();
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to read db/schema.sql", e);
+        }
+    }
+}
+'@, [System.Text.UTF8Encoding]::new($false))
+[System.IO.File]::WriteAllText("$root\src\main\java\com\chainwatch\service\UserManager.java", @'
+package com.chainwatch.service;
+
+import com.chainwatch.model.Admin;
+import com.chainwatch.model.Analyst;
+import com.chainwatch.model.User;
+import com.chainwatch.util.PasswordHasher;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class UserManager {
+    private final DatabaseManager db;
+
+    public UserManager() {
+        this.db = new DatabaseManager();
+        seedDefaultUsers();
+    }
+
+    public UserManager(DatabaseManager db) {
+        this.db = db;
+        seedDefaultUsers();
+    }
+
+    private void seedDefaultUsers() {
+        if (getAllUsers().isEmpty()) {
+            addUser("admin", "admin123", "ADMIN");
+            addUser("analyst", "analyst123", "ANALYST");
+        }
+    }
+
+    public User login(String username, String password) {
+        if (username == null || password == null || username.isBlank()) {
+            return null;
+        }
+
+        String sql = "SELECT username, password_hash, salt, role FROM users WHERE username = ?";
+        try (Connection conn = db.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, username.trim());
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                String user = rs.getString("username");
+                String hash = rs.getString("password_hash");
+                String salt = rs.getString("salt");
+                String role = rs.getString("role");
+
+                if (!PasswordHasher.verify(password, salt, hash)) {
+                    return null;
+                }
+
+                if ("ADMIN".equalsIgnoreCase(role)) {
+                    return new Admin(user, hash, salt);
+                } else {
+                    return new Analyst(user, hash, salt);
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Login query failed", e);
+        }
+    }
+
+    public List<User> getAllUsers() {
+        List<User> users = new ArrayList<>();
+        String sql = "SELECT username, password_hash, salt, role FROM users ORDER BY username ASC";
+
+        try (Connection conn = db.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                String user = rs.getString("username");
+                String hash = rs.getString("password_hash");
+                String salt = rs.getString("salt");
+                String role = rs.getString("role");
+
+                if ("ADMIN".equalsIgnoreCase(role)) {
+                    users.add(new Admin(user, hash, salt));
+                } else {
+                    users.add(new Analyst(user, hash, salt));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to fetch users", e);
+        }
+
+        return users;
+    }
+
+    public void addUser(String username, String password, String role) {
+        if (username == null || username.isBlank()
+                || password == null || password.isBlank()
+                || role == null || role.isBlank()) {
+            throw new IllegalArgumentException("Username, password, and role must not be empty.");
+        }
+
+        String normalizedRole = role.trim().toUpperCase();
+        if (!"ADMIN".equals(normalizedRole) && !"ANALYST".equals(normalizedRole)) {
+            throw new IllegalArgumentException("Role must be ADMIN or ANALYST.");
+        }
+
+        String cleanUser = username.trim();
+        if (userExists(cleanUser)) {
+            throw new IllegalArgumentException("User already exists: " + cleanUser);
+        }
+
+        String salt = PasswordHasher.generateSalt();
+        String hash = PasswordHasher.hash(password, salt);
+
+        String sql = "INSERT INTO users (username, password_hash, salt, role) VALUES (?, ?, ?, ?)";
+        try (Connection conn = db.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, cleanUser);
+            stmt.setString(2, hash);
+            stmt.setString(3, salt);
+            stmt.setString(4, normalizedRole);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to add user: " + cleanUser, e);
+        }
+    }
+
+    public void removeUser(String username) {
+        if (username == null || username.isBlank()) {
+            return;
+        }
+
+        String cleanUser = username.trim();
+        String role = getUserRole(cleanUser);
+        if (role == null) {
+            return;
+        }
+
+        if ("ADMIN".equalsIgnoreCase(role) && countAdmins() <= 1) {
+            throw new IllegalStateException("Cannot remove the last ADMIN user.");
+        }
+
+        String sql = "DELETE FROM users WHERE username = ?";
+        try (Connection conn = db.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, cleanUser);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to remove user: " + cleanUser, e);
+        }
+    }
+
+    private boolean userExists(String username) {
+        return getUserRole(username) != null;
+    }
+
+    private String getUserRole(String username) {
+        String sql = "SELECT role FROM users WHERE username = ?";
+        try (Connection conn = db.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("role");
+                }
+                return null;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to check user role", e);
+        }
+    }
+
+    private int countAdmins() {
+        String sql = "SELECT COUNT(*) FROM users WHERE UPPER(role) = 'ADMIN'";
+        try (Connection conn = db.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            return 0;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to count admin users", e);
+        }
+    }
+}
+'@, [System.Text.UTF8Encoding]::new($false))
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\util\PasswordHasher.java" "$root\src\main\java\com\chainwatch\service\DatabaseManager.java" "$root\src\main\java\com\chainwatch\service\UserManager.java" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" | Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+$jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+       Where-Object { $_.Name -notmatch "sources|javadoc" } |
+       Select-Object -First 1 -ExpandProperty FullName
+Write-Host "Using jar: $jar"
+java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\service\ReportExporter.java" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+           Where-Object { $_.Name -notmatch "sources|javadoc" } |
+           Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+           Where-Object { $_.Name -notmatch "sources|javadoc" } |
+           Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+1
+2
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Remove-Item "$root\data\chainwatch.db" -ErrorAction SilentlyContinue
+Copy-Item "$root\src\main\resources\db\schema.sql" "$root\target\classes\db\schema.sql" -Force
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\service\DatabaseManager.java" "$root\src\main\java\com\chainwatch\service\IncidentManager.java" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+           Where-Object { $_.Name -notmatch "sources|javadoc" } |
+           Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Get-ChildItem "$root\src\main\java\com\chainwatch\detection", "$root\src\main\java\com\chainwatch\correlation" -ErrorAction SilentlyContinue | Select-Object FullName
+Select-String -Path "$root\src\main\java\com\chainwatch\parser\AuthLogParser.java", "$root\src\main\java\com\chainwatch\parser\WebAccessLogParser.java" -Pattern "public "
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Get-ChildItem "$root\src\main\java\com\chainwatch\detection", "$root\src\main\java\com\chainwatch\correlation" -ErrorAction SilentlyContinue | Select-Object FullName
+Select-String -Path "$root\src\main\java\com\chainwatch\parser\AuthLogParser.java", "$root\src\main\java\com\chainwatch\parser\WebAccessLogParser.java" -Pattern "public "
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\service\DatabaseManager.java" "$root\src\main\java\com\chainwatch\service\IncidentManager.java" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+           Where-Object { $_.Name -notmatch "sources|javadoc" } |
+           Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Select-String -Path "$root\src\main\java\com\chainwatch\detection\CorrelationRule.java", "$root\src\main\java\com\chainwatch\detection\DetectionEngine.java", "$root\src\main\java\com\chainwatch\detection\RiskScorer.java" -Pattern "public "
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\service\IncidentManager.java" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+           Where-Object { $_.Name -notmatch "sources|javadoc" } |
+           Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\service\IncidentManager.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+           Where-Object { $_.Name -notmatch "sources|javadoc" } |
+           Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Remove-Item "$root\data\chainwatch.db" -ErrorAction SilentlyContinue
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+           Where-Object { $_.Name -notmatch "sources|javadoc" } |
+           Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+git add .
+git commit -m " Verify incident persistence , status reload along with clean consoleTest"
+git puhs
+git push
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Remove-Item "$root\data\chainwatch.db" -ErrorAction SilentlyContinue
+Copy-Item "$root\src\main\resources\db\schema.sql" "$root\target\classes\db\schema.sql" -Force
+javac -d "$root\target\classes" -cp "$root\target\classes" `
+  "$root\src\main\java\com\chainwatch\util\IntegrityChecker.java" `
+  "$root\src\main\java\com\chainwatch\parser\ParseResult.java" `
+  "$root\src\main\java\com\chainwatch\service\DatabaseManager.java" `
+  "$root\src\main\java\com\chainwatch\service\LogImporter.java" `
+  "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+           Where-Object { $_.Name -notmatch "sources|javadoc" } |
+           Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Remove-Item "$root\data\chainwatch.db" -ErrorAction SilentlyContinue
+Copy-Item "$root\src\main\resources\db\schema.sql" "$root\target\classes\db\schema.sql" -Force
+Select-String -Path "$root\src\main\java\com\chainwatch\ConsoleTest.java" -Pattern "IntegrityChecker Tests"
+$root = "C:\Users\PC\Desktop\OOP PROJECT\CSC241-ChainWatch"
+Remove-Item "$root\data\chainwatch.db" -ErrorAction SilentlyContinue
+javac -d "$root\target\classes" -cp "$root\target\classes" "$root\src\main\java\com\chainwatch\ConsoleTest.java"
+if ($?) {
+    $jar = Get-ChildItem "$env:USERPROFILE\.m2\repository\org\xerial\sqlite-jdbc" -Recurse -Filter "sqlite-jdbc-*.jar" |
+           Where-Object { $_.Name -notmatch "sources|javadoc" } |
+           Select-Object -First 1 -ExpandProperty FullName
+    java -cp "$root\target\classes;$jar" com.chainwatch.ConsoleTest
+}
+git add .; git commit -m "SHA-256 integrity"; git push
