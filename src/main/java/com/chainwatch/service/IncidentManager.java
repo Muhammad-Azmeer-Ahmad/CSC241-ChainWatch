@@ -9,48 +9,85 @@ import com.chainwatch.model.IncidentStatus;
 import com.chainwatch.model.LogEvent;
 
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public class IncidentManager {
-    private final DetectionEngine detectionEngine = new DetectionEngine();
-    private final CorrelationRule correlationRule = new CorrelationRule();
-    private final RiskScorer riskScorer = new RiskScorer();
+    private final DetectionEngine engine;
+    private final CorrelationRule correlationRule;
+    private final RiskScorer scorer;
+    private final DatabaseManager db;
+
+    public IncidentManager() {
+        this(new DatabaseManager());
+    }
+
+    public IncidentManager(DatabaseManager db) {
+        this.db = db;
+        this.engine = new DetectionEngine();
+        this.correlationRule = new CorrelationRule();
+        this.scorer = new RiskScorer();
+    }
 
     public List<Incident> analyze(List<LogEvent> events) {
-        Map<String, Incident> incidentsByIp = new HashMap<>();
+        Map<String, Incident> byIp = new LinkedHashMap<>();
+        Map<String, List<LogEvent>> eventsByIp = new LinkedHashMap<>();
 
-        List<Alert> alerts = detectionEngine.run(events);
-        for (Alert alert : alerts) {
-            Incident incident = incidentsByIp.computeIfAbsent(alert.getSourceIp(), Incident::new);
-            incident.addAlert(alert);
-        }
+        if (events != null && !events.isEmpty()) {
+            for (LogEvent ev : events) {
+                String ip = ev.getSourceIp();
+                List<LogEvent> list = eventsByIp.get(ip);
+                if (list == null) {
+                    list = new ArrayList<>();
+                    eventsByIp.put(ip, list);
+                }
+                list.add(ev);
+            }
 
-        Map<String, List<LogEvent>> eventsByIp = new HashMap<>();
-        for (LogEvent event : events) {
-            eventsByIp.computeIfAbsent(event.getSourceIp(), k -> new ArrayList<>()).add(event);
-        }
+            List<Alert> alerts = engine.run(events);
+            for (Alert alert : alerts) {
+                String ip = alert.getSourceIp();
+                Incident incident = byIp.get(ip);
+                if (incident == null) {
+                    incident = new Incident(ip);
+                    byIp.put(ip, incident);
+                }
+                incident.addAlert(alert);
+            }
 
-        for (Map.Entry<String, List<LogEvent>> entry : eventsByIp.entrySet()) {
-            Alert chainAlert = correlationRule.detectChain(entry.getKey(), entry.getValue());
-            if (chainAlert != null) {
-                Incident incident = incidentsByIp.computeIfAbsent(entry.getKey(), Incident::new);
-                incident.addAlert(chainAlert);
+            for (Map.Entry<String, List<LogEvent>> entry : eventsByIp.entrySet()) {
+                String ip = entry.getKey();
+                Alert chainAlert = correlationRule.detectChain(ip, entry.getValue());
+                if (chainAlert != null) {
+                    Incident incident = byIp.get(ip);
+                    if (incident == null) {
+                        incident = new Incident(ip);
+                        byIp.put(ip, incident);
+                    }
+                    incident.addAlert(chainAlert);
+                }
             }
         }
 
-        List<Incident> result = new ArrayList<>(incidentsByIp.values());
-        for (Incident incident : result) {
-            riskScorer.score(incident);
+        List<Incident> incidents = new ArrayList<>(byIp.values());
+        for (Incident incident : incidents) {
+            scorer.score(incident);
+            db.saveIncident(incident);
         }
 
-        result.sort(Comparator.comparingInt(Incident::getRiskScore).reversed());
-        return result;
+        return incidents;
     }
 
     public void updateStatus(Incident incident, IncidentStatus status) {
+        if (incident == null || status == null) {
+            return;
+        }
         incident.setStatus(status);
+        db.updateIncidentStatus(incident.getSourceIp(), status);
+    }
+
+    public List<Incident> loadSaved() {
+        return db.loadIncidents();
     }
 }

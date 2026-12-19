@@ -1,18 +1,39 @@
 package com.chainwatch;
 
+import com.chainwatch.model.Admin;
 import com.chainwatch.model.Alert;
+import com.chainwatch.model.AuthLogEvent;
 import com.chainwatch.model.Incident;
+import com.chainwatch.model.IncidentStatus;
 import com.chainwatch.model.LogEvent;
 import com.chainwatch.model.LogType;
+import com.chainwatch.model.User;
+import com.chainwatch.model.WebAccessLogEvent;
+import com.chainwatch.service.DatabaseManager;
 import com.chainwatch.service.IncidentManager;
 import com.chainwatch.service.LogImporter;
+import com.chainwatch.service.ReportExporter;
+import com.chainwatch.service.UserManager;
 
 import java.io.File;
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class ConsoleTest {
+    private static void deleteDatabase() {
+        File dbFile = new File("data/chainwatch.db");
+        if (dbFile.exists()) {
+            dbFile.delete();
+        }
+    }
+
     public static void main(String[] args) {
         LogImporter importer = new LogImporter();
         IncidentManager manager = new IncidentManager();
@@ -33,14 +54,166 @@ public class ConsoleTest {
                         + " | score=" + incident.getRiskScore() + " | rules=" + rules);
             }
 
+            // Persistence test: NEW IncidentManager loading saved incidents
+            IncidentManager reloadedManager = new IncidentManager();
+            List<Incident> saved = reloadedManager.loadSaved();
+            System.out.println("=== Reloaded Saved Incidents: " + saved.size() + " ===");
+            for (Incident incident : saved) {
+                List<String> alertDetails = new ArrayList<>();
+                for (Alert alert : incident.getAlerts()) {
+                    List<Integer> lines = new ArrayList<>();
+                    for (LogEvent ev : alert.getEvidence()) {
+                        lines.add(ev.getLineNumber());
+                    }
+                    alertDetails.add(alert.getRuleName() + lines);
+                }
+                System.out.println(incident.getSourceIp() + " | " + incident.getSeverity()
+                        + " | score=" + incident.getRiskScore()
+                        + " | alerts=" + incident.getAlerts().size()
+                        + " | evidence=" + alertDetails);
+            }
+
+            // Status persistence test ("survives a restart"): update 203.0.113.45 -> CLOSED
+            for (Incident incident : attackIncidents) {
+                if ("203.0.113.45".equals(incident.getSourceIp())) {
+                    manager.updateStatus(incident, IncidentStatus.CLOSED);
+                    break;
+                }
+            }
+            IncidentManager afterStatusManager = new IncidentManager();
+            List<Incident> afterStatusList = afterStatusManager.loadSaved();
+            for (Incident incident : afterStatusList) {
+                if ("203.0.113.45".equals(incident.getSourceIp())) {
+                    System.out.println("=== Status Persistence (203.0.113.45 after reload): "
+                            + incident.getStatus() + " ===");
+                    break;
+                }
+            }
+
+            // Run analyze twice -> incident count must stay 2 (no duplicates)
+            reloadedManager.analyze(attackEvents);
+            List<Incident> afterSecondRun = reloadedManager.loadSaved();
+            System.out.println("=== After 2nd analyze() Incident Count: " + afterSecondRun.size() + " ===");
+
+            // Alert counts JOIN + GROUP BY check
+            DatabaseManager dbCheck = new DatabaseManager();
+            Map<String, Integer> alertCounts = dbCheck.getAlertCountsByIp();
+            System.out.println("=== Alert Counts By IP: " + alertCounts + " ===");
+
+            // ReportExporter test
+            ReportExporter exporter = new ReportExporter();
+            File txtReport = new File("exports/test_report.txt");
+            File csvReport = new File("exports/test_report.csv");
+            exporter.export(attackIncidents, txtReport, "TXT");
+            exporter.export(attackIncidents, csvReport, "CSV");
+            System.out.println("=== ReportExporter Test ===");
+            System.out.println("exports/test_report.txt size: " + txtReport.length() + " bytes");
+            System.out.println("exports/test_report.csv size: " + csvReport.length() + " bytes");
+
             List<LogEvent> cleanEvents = new ArrayList<>();
             cleanEvents.addAll(importer.importFile(new File("sample-logs/auth_clean.log"), LogType.AUTH).getEvents());
             cleanEvents.addAll(importer.importFile(new File("sample-logs/access_clean.log"), LogType.WEB).getEvents());
 
             List<Incident> cleanIncidents = manager.analyze(cleanEvents);
             System.out.println("=== Clean Logs Incidents: " + cleanIncidents.size() + " ===");
+
+            // Clean DB before negative test
+            deleteDatabase();
+
+            // Negative test: 3 failed logins + SQLi, NO successful login -> AttackChainRule must be absent
+            String testIp = "198.51.100.99";
+            LocalDateTime base = LocalDateTime.of(2026, 12, 20, 12, 0, 0);
+            List<LogEvent> negativeEvents = new ArrayList<>();
+            negativeEvents.add(new AuthLogEvent(base, testIp, "raw1", 1, "ali", false));
+            negativeEvents.add(new AuthLogEvent(base.plusSeconds(10), testIp, "raw2", 2, "ali", false));
+            negativeEvents.add(new AuthLogEvent(base.plusSeconds(20), testIp, "raw3", 3, "ali", false));
+            negativeEvents.add(new WebAccessLogEvent(base.plusSeconds(30), testIp, "raw4", 4,
+                    "GET", "/products.php?id=1' OR '1'='1", 200));
+
+            IncidentManager negativeManager = new IncidentManager();
+            List<Incident> negativeIncidents = negativeManager.analyze(negativeEvents);
+            boolean hasChainRule = false;
+            for (Incident incident : negativeIncidents) {
+                for (Alert alert : incident.getAlerts()) {
+                    if ("AttackChainRule".equals(alert.getRuleName())) {
+                        hasChainRule = true;
+                    }
+                }
+            }
+            System.out.println("=== Negative Test (AttackChainRule present?): " + hasChainRule + " ===");
+
+            // Clean DB after negative test so no test data is left behind
+            deleteDatabase();
         } catch (IOException e) {
             System.out.println("Error: " + e.getMessage());
+        }
+
+        // UserManager tests
+        System.out.println("=== UserManager Tests ===");
+        DatabaseManager db = new DatabaseManager();
+        UserManager userManager = new UserManager(db);
+
+        User u1 = userManager.login("admin", "admin123");
+        String u1Role = "null";
+        if (u1 != null) {
+            if (u1 instanceof Admin) {
+                u1Role = "ADMIN";
+            } else {
+                u1Role = "ANALYST";
+            }
+        }
+        System.out.println("1. login admin/admin123: " + u1Role);
+
+        User u2 = userManager.login("admin", "wrong");
+        System.out.println("2. login admin/wrong: " + u2);
+
+        User u3 = userManager.login("analyst", "analyst123");
+        String u3Role = "null";
+        if (u3 != null) {
+            if (u3 instanceof Admin) {
+                u3Role = "ADMIN";
+            } else {
+                u3Role = "ANALYST";
+            }
+        }
+        System.out.println("3. login analyst/analyst123: " + u3Role);
+
+        userManager.addUser("test1", "pass123", "ANALYST");
+        System.out.println("4. addUser test1 size: " + userManager.getAllUsers().size());
+
+        try {
+            userManager.addUser("test1", "pass123", "ANALYST");
+            System.out.println("5. addUser duplicate test1: NOT rejected");
+        } catch (Exception e) {
+            System.out.println("5. addUser duplicate test1: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
+
+        try {
+            userManager.addUser("test2", "", "ANALYST");
+            System.out.println("6. addUser empty password: NOT rejected");
+        } catch (Exception e) {
+            System.out.println("6. addUser empty password: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
+
+        userManager.removeUser("test1");
+        System.out.println("7. removeUser test1 size: " + userManager.getAllUsers().size());
+
+        try {
+            userManager.removeUser("admin");
+            System.out.println("8. removeUser admin (last admin): NOT rejected");
+        } catch (Exception e) {
+            System.out.println("8. removeUser admin (last admin): " + e.getClass().getSimpleName() + " - " + e.getMessage());
+        }
+
+        String countSql = "SELECT COUNT(*) FROM users";
+        try (Connection conn = db.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(countSql);
+             ResultSet rs = stmt.executeQuery()) {
+            if (rs.next()) {
+                System.out.println("users table row count: " + rs.getInt(1));
+            }
+        } catch (SQLException e) {
+            System.out.println("users table row count: ERROR - " + e.getMessage());
         }
     }
 }
