@@ -38,6 +38,8 @@ public class MainController {
     @FXML private TableColumn<Incident, Number> alertCountCol;
     @FXML private Button investigatingButton;
     @FXML private Button closedButton;
+    @FXML private ListView<com.chainwatch.model.Alert> alertList;
+    @FXML private TextArea evidenceArea;
 
     @FXML private Label statusLabel;
 
@@ -82,6 +84,16 @@ public class MainController {
         investigatingButton.setDisable(true);
         closedButton.setDisable(true);
         exportButton.setDisable(true);
+        alertList.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(com.chainwatch.model.Alert item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null
+                        : item.getRuleName() + " (" + item.getEvidence().size() + " evidence)");
+            }
+        });
+        incidentTable.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) -> showAlerts(sel));
+        alertList.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) -> showEvidence(sel));
         statusLabel.setText("Choose a log type and import a log file.");
     }
 
@@ -146,6 +158,8 @@ public class MainController {
         try {
             allEvents.clear();
             incidents.clear();
+            alertList.getItems().clear();
+            evidenceArea.clear();
             exportButton.setDisable(true);
             statusLabel.setText("Session cleared. Saved incidents are still in the database.");
         } catch (Exception e) {
@@ -213,6 +227,32 @@ public class MainController {
         } catch (Exception e) {
             showError("Export failed", e.getMessage());
         }
+    }
+
+    private void showAlerts(Incident incident) {
+        evidenceArea.clear();
+        if (incident == null) {
+            alertList.getItems().clear();
+            return;
+        }
+        alertList.getItems().setAll(incident.getAlerts());
+    }
+
+    private void showEvidence(com.chainwatch.model.Alert alert) {
+        if (alert == null) {
+            evidenceArea.clear();
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("Rule: ").append(alert.getRuleName()).append("\n");
+        sb.append("Threshold: ").append(alert.getThreshold()).append("\n");
+        sb.append("Window: ").append(alert.getWindowSeconds()).append(" seconds\n\n");
+        for (LogEvent e : alert.getEvidence()) {
+            sb.append("[").append(e.getType()).append("] line ")
+                    .append(e.getLineNumber()).append(": ")
+                    .append(e.getRawLine()).append("\n");
+        }
+        evidenceArea.setText(sb.toString());
     }
 
     private void showIncidents(List<Incident> list) {

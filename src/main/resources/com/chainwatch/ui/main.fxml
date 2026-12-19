@@ -23,7 +23,7 @@
         <VBox spacing="8" prefWidth="560">
             <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
             <Label text="Incidents" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-            <TableView fx:id="incidentTable" VBox.vgrow="ALWAYS">
+            <TableView fx:id="incidentTable" prefHeight="230">
                 <columns>
                     <TableColumn fx:id="ipCol" text="Source IP" prefWidth="140"/>
                     <TableColumn fx:id="severityCol" text="Severity" prefWidth="90"/>
@@ -36,6 +36,10 @@
                 <Button fx:id="investigatingButton" text="Mark Investigating" onAction="#onMarkInvestigating"/>
                 <Button fx:id="closedButton" text="Mark Closed" onAction="#onMarkClosed"/>
             </HBox>
+            <Label text="Alerts" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+            <ListView fx:id="alertList" prefHeight="120"/>
+            <Label text="Evidence" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+            <TextArea fx:id="evidenceArea" editable="false" wrapText="true" prefHeight="160" style="-fx-font-family: monospace;"/>
         </VBox>
     </right>
     <bottom>
