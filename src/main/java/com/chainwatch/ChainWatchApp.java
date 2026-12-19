@@ -15,16 +15,17 @@ public class ChainWatchApp extends Application {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/chainwatch/ui/login.fxml"));
         Parent root = loader.load();
 
-        Scene scene = new Scene(root, 1200, 750);
+        Scene scene = new Scene(root, 1100, 650);
         URL cssUrl = getClass().getResource("/com/chainwatch/ui/styles.css");
         if (cssUrl != null) {
             scene.getStylesheets().add(cssUrl.toExternalForm());
         }
 
         primaryStage.setTitle("ChainWatch");
-        primaryStage.setMinWidth(1200);
-        primaryStage.setMinHeight(750);
+        primaryStage.setMinWidth(1100);
+        primaryStage.setMinHeight(600);
         primaryStage.setScene(scene);
+        primaryStage.setMaximized(true);
         primaryStage.show();
     }
 

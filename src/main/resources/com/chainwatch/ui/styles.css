@@ -29,3 +29,12 @@
     -fx-background-radius: 4;
     -fx-cursor: hand;
 }
+.cw-toolbar { -fx-background-color: #1e293b; -fx-padding: 8; }
+.cw-toolbar .button { -fx-background-radius: 6; }
+.cw-user { -fx-text-fill: white; -fx-font-weight: bold; }
+.cw-status { -fx-background-color: #e2e8f0; }
+
+.sev-critical { -fx-text-fill: white; -fx-background-color: #7f1d1d; -fx-font-weight: bold; }
+.sev-high     { -fx-text-fill: white; -fx-background-color: #dc2626; -fx-font-weight: bold; }
+.sev-medium   { -fx-text-fill: white; -fx-background-color: #f59e0b; -fx-font-weight: bold; }
+.sev-low      { -fx-text-fill: white; -fx-background-color: #16a34a; -fx-font-weight: bold; }
