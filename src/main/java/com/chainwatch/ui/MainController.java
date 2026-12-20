@@ -21,6 +21,8 @@ import java.util.List;
 import javafx.collections.transformation.FilteredList;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import javafx.scene.layout.VBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.control.Alert;
 
 public class MainController {
@@ -52,12 +54,14 @@ public class MainController {
     @FXML private TableColumn<LogEvent, String> rawCol;
     @FXML private ListView<com.chainwatch.model.Alert> alertList;
     @FXML private TextArea evidenceArea;
+    @FXML private VBox chartsBox;
 
     @FXML private Label statusLabel;
 
     private final LogImporter logImporter = new LogImporter();
     private final IncidentManager incidentManager = new IncidentManager();
     private final ReportExporter reportExporter = new ReportExporter();
+    private final ChartBuilder chartBuilder = new ChartBuilder();
 
     private final ObservableList<LogEvent> allEvents = FXCollections.observableArrayList();
     private final FilteredList<LogEvent> filteredEvents = new FilteredList<>(allEvents, e -> true);
@@ -182,6 +186,7 @@ public class MainController {
             incidents.clear();
             alertList.getItems().clear();
             evidenceArea.clear();
+            refreshCharts();
             exportButton.setDisable(true);
             statusLabel.setText("Session cleared. Saved incidents are still in the database.");
         } catch (Exception e) {
@@ -330,9 +335,22 @@ public class MainController {
         statusLabel.setText("Showing " + filteredEvents.size() + " of " + allEvents.size() + " events");
     }
 
+    private void refreshCharts() {
+        try {
+            javafx.scene.chart.BarChart<String, Number> bar = chartBuilder.buildBarChart(new ArrayList<>(incidents));
+            javafx.scene.chart.LineChart<String, Number> line = chartBuilder.buildLineChart(new ArrayList<>(incidents));
+            VBox.setVgrow(bar, Priority.ALWAYS);
+            VBox.setVgrow(line, Priority.ALWAYS);
+            chartsBox.getChildren().setAll(bar, line);
+        } catch (Exception e) {
+            showError("Could not draw charts", e.getMessage());
+        }
+    }
+
     private void showIncidents(List<Incident> list) {
         incidents.setAll(list);
         exportButton.setDisable(incidents.isEmpty());
+        refreshCharts();
     }
 
     private void showError(String title, String message) {

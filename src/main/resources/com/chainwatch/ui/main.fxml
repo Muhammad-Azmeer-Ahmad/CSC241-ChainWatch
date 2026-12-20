@@ -43,7 +43,9 @@
                     </VBox>
                 </Tab>
                 <Tab text="Charts">
-                    <Label text="Charts come in the next phase" BorderPane.alignment="CENTER"/>
+                    <VBox fx:id="chartsBox" spacing="10">
+                        <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                    </VBox>
                 </Tab>
             </tabs>
         </TabPane>
