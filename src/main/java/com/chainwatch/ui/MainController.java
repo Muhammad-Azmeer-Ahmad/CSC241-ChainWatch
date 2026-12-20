@@ -18,6 +18,9 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.collections.transformation.FilteredList;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import javafx.scene.control.Alert;
 
 public class MainController {
@@ -38,6 +41,15 @@ public class MainController {
     @FXML private TableColumn<Incident, Number> alertCountCol;
     @FXML private Button investigatingButton;
     @FXML private Button closedButton;
+    @FXML private TextField ipFilterField;
+    @FXML private ComboBox<String> typeFilterBox;
+    @FXML private DatePicker fromDate;
+    @FXML private DatePicker toDate;
+    @FXML private TableView<LogEvent> eventTable;
+    @FXML private TableColumn<LogEvent, String> timeCol;
+    @FXML private TableColumn<LogEvent, String> evIpCol;
+    @FXML private TableColumn<LogEvent, String> typeCol;
+    @FXML private TableColumn<LogEvent, String> rawCol;
     @FXML private ListView<com.chainwatch.model.Alert> alertList;
     @FXML private TextArea evidenceArea;
 
@@ -48,6 +60,8 @@ public class MainController {
     private final ReportExporter reportExporter = new ReportExporter();
 
     private final ObservableList<LogEvent> allEvents = FXCollections.observableArrayList();
+    private final FilteredList<LogEvent> filteredEvents = new FilteredList<>(allEvents, e -> true);
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private final ObservableList<Incident> incidents = FXCollections.observableArrayList();
     private User user;
 
@@ -94,6 +108,14 @@ public class MainController {
         });
         incidentTable.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) -> showAlerts(sel));
         alertList.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) -> showEvidence(sel));
+        typeFilterBox.setItems(FXCollections.observableArrayList("All", "AUTH", "WEB"));
+        typeFilterBox.setValue("All");
+
+        timeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTimestamp().format(TIME_FORMAT)));
+        evIpCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSourceIp()));
+        typeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getType()));
+        rawCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getRawLine()));
+        eventTable.setItems(filteredEvents);
         statusLabel.setText("Choose a log type and import a log file.");
     }
 
@@ -253,6 +275,59 @@ public class MainController {
                     .append(e.getRawLine()).append("\n");
         }
         evidenceArea.setText(sb.toString());
+    }
+
+    @FXML
+    private void onApplyFilter() {
+        try {
+            String ip = ipFilterField.getText().trim().toLowerCase();
+            String type = typeFilterBox.getValue();
+            LocalDate from = fromDate.getValue();
+            LocalDate to = toDate.getValue();
+
+            if (from != null && to != null && from.isAfter(to)) {
+                showWarning("Invalid dates", "The From date must not be after the To date.");
+                return;
+            }
+
+            filteredEvents.setPredicate(e -> {
+                if (!ip.isEmpty() && !e.getSourceIp().toLowerCase().contains(ip)) {
+                    return false;
+                }
+                if (type != null && !type.equals("All") && !type.equals(e.getType())) {
+                    return false;
+                }
+                LocalDate day = e.getTimestamp().toLocalDate();
+                if (from != null && day.isBefore(from)) {
+                    return false;
+                }
+                if (to != null && day.isAfter(to)) {
+                    return false;
+                }
+                return true;
+            });
+            showEventCount();
+        } catch (Exception e) {
+            showError("Filter failed", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onClearFilter() {
+        try {
+            ipFilterField.clear();
+            typeFilterBox.setValue("All");
+            fromDate.setValue(null);
+            toDate.setValue(null);
+            filteredEvents.setPredicate(e -> true);
+            showEventCount();
+        } catch (Exception e) {
+            showError("Clear filter failed", e.getMessage());
+        }
+    }
+
+    private void showEventCount() {
+        statusLabel.setText("Showing " + filteredEvents.size() + " of " + allEvents.size() + " events");
     }
 
     private void showIncidents(List<Incident> list) {

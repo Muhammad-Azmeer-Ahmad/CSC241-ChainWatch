@@ -17,7 +17,36 @@
         </ToolBar>
     </top>
     <center>
-        <Label text="Events and charts come in the next phases" BorderPane.alignment="CENTER"/>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <tabs>
+                <Tab text="Events">
+                    <VBox spacing="8">
+                        <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                        <HBox spacing="6">
+                            <TextField fx:id="ipFilterField" promptText="Source IP" prefWidth="110"/>
+                            <ComboBox fx:id="typeFilterBox" prefWidth="80"/>
+                            <DatePicker fx:id="fromDate" promptText="From" prefWidth="110"/>
+                            <DatePicker fx:id="toDate" promptText="To" prefWidth="110"/>
+                        </HBox>
+                        <HBox spacing="6">
+                            <Button text="Apply" onAction="#onApplyFilter"/>
+                            <Button text="Clear" onAction="#onClearFilter"/>
+                        </HBox>
+                        <TableView fx:id="eventTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="timeCol" text="Time" prefWidth="140"/>
+                                <TableColumn fx:id="evIpCol" text="Source IP" prefWidth="100"/>
+                                <TableColumn fx:id="typeCol" text="Type" prefWidth="60"/>
+                                <TableColumn fx:id="rawCol" text="Raw Line" prefWidth="400"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
+                <Tab text="Charts">
+                    <Label text="Charts come in the next phase" BorderPane.alignment="CENTER"/>
+                </Tab>
+            </tabs>
+        </TabPane>
     </center>
     <right>
         <VBox spacing="8" prefWidth="560">
