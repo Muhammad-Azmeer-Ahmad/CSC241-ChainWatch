@@ -3,36 +3,46 @@ package com.chainwatch.ui;
 import com.chainwatch.model.*;
 import com.chainwatch.parser.*;
 import com.chainwatch.service.*;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-import javafx.collections.transformation.FilteredList;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import javafx.scene.layout.VBox;
-import javafx.scene.layout.Priority;
-import javafx.stage.Modality;
-import javafx.scene.control.Alert;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.prefs.Preferences;
 
 public class MainController {
 
+    @FXML private VBox sidebar;
+    @FXML private Button sidebarToggle;
     @FXML private Button importButton;
     @FXML private ComboBox<LogType> logTypeBox;
     @FXML private Button exportButton;
+    @FXML private Label adminSectionLabel;
     @FXML private Button manageUsersButton;
     @FXML private Button clearSessionButton;
+    @FXML private Button themeToggle;
+    @FXML private Label userInitial;
     @FXML private Label userLabel;
     @FXML private Button logoutButton;
 
@@ -68,6 +78,11 @@ public class MainController {
     private final FilteredList<LogEvent> filteredEvents = new FilteredList<>(allEvents, e -> true);
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private final ObservableList<Incident> incidents = FXCollections.observableArrayList();
+
+    private static final String PREF_SIDEBAR_OPEN = "sidebarOpen";
+    private final Preferences prefs = Preferences.userNodeForPackage(MainController.class);
+    private boolean sidebarAcceleratorRegistered = false;
+
     private User user;
 
     @FXML
@@ -127,22 +142,59 @@ public class MainController {
         manageUsersButton.setTooltip(new Tooltip("Add or remove users (admin only)"));
         clearSessionButton.setTooltip(new Tooltip("Clear imported events. Saved incidents stay in the database"));
         logoutButton.setTooltip(new Tooltip("Return to the login screen"));
+
+        boolean sidebarOpen = prefs.getBoolean(PREF_SIDEBAR_OPEN, true);
+        applySidebarVisibility(sidebarOpen);
+
         statusLabel.setText("Choose a log type and import a log file.");
     }
 
     public void setUser(User user) {
         this.user = user;
         userLabel.setText(user.getUsername() + " (" + user.getRole() + ")");
+        userInitial.setText(user.getUsername().substring(0, 1).toUpperCase());
         if (!user.canManageUsers()) {
+            adminSectionLabel.setVisible(false);
+            adminSectionLabel.setManaged(false);
             manageUsersButton.setVisible(false);
             manageUsersButton.setManaged(false);
         }
+        registerSidebarShortcut();
         try {
             showIncidents(incidentManager.loadSaved());
             statusLabel.setText("Loaded " + incidents.size() + " saved incidents.");
         } catch (Exception e) {
             showError("Could not load saved incidents", e.getMessage());
         }
+    }
+
+    @FXML
+    private void onToggleSidebar() {
+        boolean nextVisible = !sidebar.isVisible();
+        applySidebarVisibility(nextVisible);
+        prefs.putBoolean(PREF_SIDEBAR_OPEN, nextVisible);
+    }
+
+    private void applySidebarVisibility(boolean visible) {
+        sidebar.setVisible(visible);
+        sidebar.setManaged(visible);
+    }
+
+    private void registerSidebarShortcut() {
+        if (sidebarAcceleratorRegistered || sidebarToggle == null) {
+            return;
+        }
+        Platform.runLater(() -> {
+            if (sidebarAcceleratorRegistered) {
+                return;
+            }
+            Scene scene = sidebarToggle.getScene();
+            if (scene != null) {
+                KeyCombination ctrlB = new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN);
+                scene.getAccelerators().put(ctrlB, this::onToggleSidebar);
+                sidebarAcceleratorRegistered = true;
+            }
+        });
     }
 
     @FXML

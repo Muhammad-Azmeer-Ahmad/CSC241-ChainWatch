@@ -4,78 +4,125 @@
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.chainwatch.ui.MainController">
-    <top>
-        <ToolBar styleClass="cw-toolbar">
-            <Button fx:id="importButton" text="Import Log" onAction="#onImport"/>
-            <ComboBox fx:id="logTypeBox" promptText="Log type"/>
-            <Button fx:id="exportButton" text="Export" onAction="#onExport"/>
-            <Button fx:id="manageUsersButton" text="Manage Users" onAction="#onManageUsers"/>
-            <Button fx:id="clearSessionButton" text="Clear Session" onAction="#onClearSession"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="userLabel" styleClass="cw-user"/>
-            <Button fx:id="logoutButton" text="Logout" onAction="#onLogout"/>
-        </ToolBar>
-    </top>
+    <left>
+        <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="200" minWidth="200" maxWidth="200" spacing="8">
+            <padding><Insets top="16" right="14" bottom="14" left="14"/></padding>
+
+            <VBox spacing="2">
+                <Label text="ChainWatch" styleClass="sidebar-title"/>
+                <Label text="Log analyser" styleClass="sidebar-subtitle"/>
+            </VBox>
+
+            <HBox styleClass="user-card" spacing="10" alignment="CENTER_LEFT">
+                <padding><Insets top="8" right="10" bottom="8" left="10"/></padding>
+                <Label fx:id="userInitial" styleClass="user-initial" text="?"/>
+                <Label fx:id="userLabel" styleClass="cw-user" wrapText="true"/>
+            </HBox>
+
+            <Label text="LOGS" styleClass="sidebar-section-title">
+                <VBox.margin><Insets top="8" right="0" bottom="0" left="0"/></VBox.margin>
+            </Label>
+            <ComboBox fx:id="logTypeBox" promptText="Log type" maxWidth="Infinity"/>
+            <Button fx:id="importButton" text="Import Log" onAction="#onImport" styleClass="primary" maxWidth="Infinity"/>
+            <Button fx:id="exportButton" text="Export Report" onAction="#onExport" maxWidth="Infinity"/>
+            <Button fx:id="clearSessionButton" text="Clear Session" onAction="#onClearSession" maxWidth="Infinity"/>
+
+            <Label fx:id="adminSectionLabel" text="ADMIN" styleClass="sidebar-section-title">
+                <VBox.margin><Insets top="8" right="0" bottom="0" left="0"/></VBox.margin>
+            </Label>
+            <Button fx:id="manageUsersButton" text="Manage Users" onAction="#onManageUsers" maxWidth="Infinity"/>
+
+            <Label text="THEME" styleClass="sidebar-section-title">
+                <VBox.margin><Insets top="8" right="0" bottom="0" left="0"/></VBox.margin>
+            </Label>
+            <Button fx:id="themeToggle" text="Dark mode" maxWidth="Infinity"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button fx:id="logoutButton" text="Logout" onAction="#onLogout" styleClass="danger-soft" maxWidth="Infinity"/>
+        </VBox>
+    </left>
+
     <center>
-        <TabPane tabClosingPolicy="UNAVAILABLE">
-            <tabs>
-                <Tab text="Events">
-                    <VBox spacing="8">
-                        <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
-                        <HBox spacing="6">
-                            <TextField fx:id="ipFilterField" promptText="Source IP" prefWidth="110"/>
-                            <ComboBox fx:id="typeFilterBox" prefWidth="80"/>
-                            <DatePicker fx:id="fromDate" promptText="From" prefWidth="110"/>
-                            <DatePicker fx:id="toDate" promptText="To" prefWidth="110"/>
-                        </HBox>
-                        <HBox spacing="6">
-                            <Button text="Apply" onAction="#onApplyFilter"/>
-                            <Button text="Clear" onAction="#onClearFilter"/>
-                        </HBox>
-                        <TableView fx:id="eventTable" VBox.vgrow="ALWAYS">
-                            <columns>
-                                <TableColumn fx:id="timeCol" text="Time" prefWidth="140"/>
-                                <TableColumn fx:id="evIpCol" text="Source IP" prefWidth="100"/>
-                                <TableColumn fx:id="typeCol" text="Type" prefWidth="60"/>
-                                <TableColumn fx:id="rawCol" text="Raw Line" prefWidth="400"/>
-                            </columns>
-                        </TableView>
-                    </VBox>
-                </Tab>
-                <Tab text="Charts">
-                    <VBox fx:id="chartsBox" spacing="10">
-                        <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
-                    </VBox>
-                </Tab>
-            </tabs>
-        </TabPane>
+        <VBox HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
+            <HBox styleClass="content-topbar" spacing="8" alignment="CENTER_LEFT">
+                <padding><Insets top="6" right="10" bottom="2" left="10"/></padding>
+                <Button fx:id="sidebarToggle" text="&#x2630;" onAction="#onToggleSidebar" styleClass="icon-button">
+                    <tooltip><Tooltip text="Show/hide sidebar"/></tooltip>
+                </Button>
+            </HBox>
+            <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS" maxWidth="Infinity">
+                <tabs>
+                    <Tab text="Events">
+                        <VBox spacing="8" VBox.vgrow="ALWAYS" maxWidth="Infinity">
+                            <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                            <HBox spacing="6">
+                                <TextField fx:id="ipFilterField" promptText="Source IP" prefWidth="110"/>
+                                <ComboBox fx:id="typeFilterBox" prefWidth="80"/>
+                                <DatePicker fx:id="fromDate" promptText="From" prefWidth="110"/>
+                                <DatePicker fx:id="toDate" promptText="To" prefWidth="110"/>
+                            </HBox>
+                            <HBox spacing="6">
+                                <Button text="Apply" onAction="#onApplyFilter"/>
+                                <Button text="Clear" onAction="#onClearFilter"/>
+                            </HBox>
+                            <TableView fx:id="eventTable" fixedCellSize="32" VBox.vgrow="ALWAYS" maxWidth="Infinity">
+                                <placeholder>
+                                    <Label text="No data yet"/>
+                                </placeholder>
+                                <columns>
+                                    <TableColumn fx:id="timeCol" text="Time" prefWidth="140"/>
+                                    <TableColumn fx:id="evIpCol" text="Source IP" prefWidth="100"/>
+                                    <TableColumn fx:id="typeCol" text="Type" prefWidth="60"/>
+                                    <TableColumn fx:id="rawCol" text="Raw Line" prefWidth="400"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </Tab>
+                    <Tab text="Charts">
+                        <VBox fx:id="chartsBox" spacing="10" VBox.vgrow="ALWAYS" maxWidth="Infinity">
+                            <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                        </VBox>
+                    </Tab>
+                </tabs>
+            </TabPane>
+        </VBox>
     </center>
+
     <right>
-        <VBox spacing="8" prefWidth="560">
+        <VBox spacing="8" prefWidth="580" minWidth="580">
             <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
-            <Label text="Incidents" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-            <TableView fx:id="incidentTable" prefHeight="230">
+            <Label text="Incidents" styleClass="section-title"/>
+            <TableView fx:id="incidentTable" fixedCellSize="32" prefHeight="230">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+                <placeholder>
+                    <Label text="No data yet"/>
+                </placeholder>
                 <columns>
-                    <TableColumn fx:id="ipCol" text="Source IP" prefWidth="140"/>
-                    <TableColumn fx:id="severityCol" text="Severity" prefWidth="90"/>
-                    <TableColumn fx:id="riskCol" text="Risk Score" prefWidth="90"/>
-                    <TableColumn fx:id="statusCol" text="Status" prefWidth="110"/>
-                    <TableColumn fx:id="alertCountCol" text="Alert Count" prefWidth="100"/>
+                    <TableColumn fx:id="ipCol" text="Source IP" prefWidth="130" minWidth="130"/>
+                    <TableColumn fx:id="severityCol" text="Severity" prefWidth="100" minWidth="100"/>
+                    <TableColumn fx:id="riskCol" text="Risk Score" prefWidth="90" minWidth="90"/>
+                    <TableColumn fx:id="statusCol" text="Status" prefWidth="130" minWidth="130"/>
+                    <TableColumn fx:id="alertCountCol" text="Alert Count" prefWidth="100" minWidth="100"/>
                 </columns>
             </TableView>
             <HBox spacing="8">
                 <Button fx:id="investigatingButton" text="Mark Investigating" onAction="#onMarkInvestigating"/>
                 <Button fx:id="closedButton" text="Mark Closed" onAction="#onMarkClosed"/>
             </HBox>
-            <Label text="Alerts" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+            <Label text="Alerts" styleClass="section-title"/>
             <ListView fx:id="alertList" prefHeight="120"/>
-            <Label text="Evidence" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+            <Label text="Evidence" styleClass="section-title"/>
             <TextArea fx:id="evidenceArea" editable="false" wrapText="true" prefHeight="160" style="-fx-font-family: monospace;"/>
         </VBox>
     </right>
+
     <bottom>
-        <Label fx:id="statusLabel" styleClass="cw-status">
-            <padding><Insets top="6" right="10" bottom="6" left="10"/></padding>
-        </Label>
+        <HBox styleClass="status-bar" maxWidth="Infinity">
+            <padding><Insets top="8" right="12" bottom="8" left="12"/></padding>
+            <Label fx:id="statusLabel" styleClass="cw-status" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        </HBox>
     </bottom>
 </BorderPane>

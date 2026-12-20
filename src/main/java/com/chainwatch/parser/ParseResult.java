@@ -8,17 +8,20 @@ import java.util.List;
 public class ParseResult {
     private final List<LogEvent> events;
     private final List<String> errors;
+    private final List<Integer> skippedLines;
     private String fileHash;
     private String integrityStatus;
 
     public ParseResult() {
         this.events = new ArrayList<>();
         this.errors = new ArrayList<>();
+        this.skippedLines = new ArrayList<>();
     }
 
     public ParseResult(List<LogEvent> events, List<String> errors) {
         this.events = new ArrayList<>();
         this.errors = new ArrayList<>();
+        this.skippedLines = new ArrayList<>();
         if (events != null) {
             this.events.addAll(events);
         }
@@ -39,12 +42,20 @@ public class ParseResult {
         }
     }
 
+    public void addSkippedLine(int lineNumber) {
+        this.skippedLines.add(lineNumber);
+    }
+
     public List<LogEvent> getEvents() {
         return events;
     }
 
     public List<String> getErrors() {
         return errors;
+    }
+
+    public List<Integer> getSkippedLines() {
+        return skippedLines;
     }
 
     public String getFileHash() {

@@ -255,5 +255,99 @@ public class ConsoleTest {
         } catch (SQLException e) {
             System.out.println("users table row count: ERROR - " + e.getMessage());
         }
+
+        // Salting Test
+        System.out.println("=== Salting Test ===");
+        try {
+            userManager.removeUser("salt1");
+        } catch (Exception e) {
+            // ignore if salt1 does not exist
+        }
+        try {
+            userManager.removeUser("salt2");
+        } catch (Exception e) {
+            // ignore if salt2 does not exist
+        }
+
+        userManager.addUser("salt1", "same123", "ANALYST");
+        userManager.addUser("salt2", "same123", "ANALYST");
+
+        String salt1Salt = null;
+        String salt1Hash = null;
+        String salt2Salt = null;
+        String salt2Hash = null;
+        boolean plainPasswordFound = false;
+
+        String saltSql = "SELECT username, salt, password_hash FROM users WHERE username IN ('salt1', 'salt2', 'admin', 'analyst')";
+        try (Connection conn = db.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(saltSql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                String username = rs.getString("username");
+                String salt = rs.getString("salt");
+                String hash = rs.getString("password_hash");
+
+                String saltPreview = salt;
+                if (salt != null && salt.length() > 10) {
+                    saltPreview = salt.substring(0, 10);
+                }
+                String hashPreview = hash;
+                int hashLen = 0;
+                if (hash != null) {
+                    hashLen = hash.length();
+                    if (hash.length() > 10) {
+                        hashPreview = hash.substring(0, 10);
+                    }
+                    if (hash.equals("same123") || hash.contains("same123")
+                            || hash.equals("admin123") || hash.contains("admin123")) {
+                        plainPasswordFound = true;
+                    }
+                }
+
+                System.out.println(username + " | salt=" + saltPreview
+                        + " | hash=" + hashPreview + " | len=" + hashLen);
+
+                if ("salt1".equals(username)) {
+                    salt1Salt = salt;
+                    salt1Hash = hash;
+                } else if ("salt2".equals(username)) {
+                    salt2Salt = salt;
+                    salt2Hash = hash;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Salting Test SQL error: " + e.getMessage());
+        }
+
+        boolean saltsEqual = salt1Salt != null && salt1Salt.equals(salt2Salt);
+        boolean hashesEqual = salt1Hash != null && salt1Hash.equals(salt2Hash);
+        System.out.println("salt1 vs salt2 salts equal: " + saltsEqual);
+        System.out.println("salt1 vs salt2 hashes equal: " + hashesEqual);
+        System.out.println("plain password found in any hash: " + plainPasswordFound);
+
+        User s1 = userManager.login("salt1", "same123");
+        String s1Role = "null";
+        if (s1 != null) {
+            if (s1 instanceof Admin) {
+                s1Role = "ADMIN";
+            } else {
+                s1Role = "ANALYST";
+            }
+        }
+        System.out.println("login salt1/same123: " + s1Role);
+
+        User s1Wrong = userManager.login("salt1", "wrong");
+        String s1WrongRole = "null";
+        if (s1Wrong != null) {
+            if (s1Wrong instanceof Admin) {
+                s1WrongRole = "ADMIN";
+            } else {
+                s1WrongRole = "ANALYST";
+            }
+        }
+        System.out.println("login salt1/wrong: " + s1WrongRole);
+
+        userManager.removeUser("salt1");
+        userManager.removeUser("salt2");
     }
 }
