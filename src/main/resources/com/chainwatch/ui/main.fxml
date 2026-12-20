@@ -9,7 +9,7 @@
             <Button fx:id="importButton" text="Import Log" onAction="#onImport"/>
             <ComboBox fx:id="logTypeBox" promptText="Log type"/>
             <Button fx:id="exportButton" text="Export" onAction="#onExport"/>
-            <Button fx:id="manageUsersButton" text="Manage Users"/>
+            <Button fx:id="manageUsersButton" text="Manage Users" onAction="#onManageUsers"/>
             <Button fx:id="clearSessionButton" text="Clear Session" onAction="#onClearSession"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="userLabel" styleClass="cw-user"/>

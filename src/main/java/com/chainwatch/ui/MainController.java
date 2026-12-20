@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.Priority;
+import javafx.stage.Modality;
 import javafx.scene.control.Alert;
 
 public class MainController {
@@ -344,6 +345,27 @@ public class MainController {
             chartsBox.getChildren().setAll(bar, line);
         } catch (Exception e) {
             showError("Could not draw charts", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onManageUsers() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/chainwatch/ui/users.fxml"));
+            Parent root = loader.load();
+            UsersController controller = loader.getController();
+            controller.setCurrentUsername(user.getUsername());
+
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(getClass().getResource("/com/chainwatch/ui/styles.css").toExternalForm());
+            Stage dialog = new Stage();
+            dialog.setTitle("Manage Users");
+            dialog.initModality(Modality.APPLICATION_MODAL);
+            dialog.initOwner(manageUsersButton.getScene().getWindow());
+            dialog.setScene(scene);
+            dialog.showAndWait();
+        } catch (Exception e) {
+            showError("Could not open Manage Users", e.getMessage());
         }
     }
 

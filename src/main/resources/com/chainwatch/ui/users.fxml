@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" prefWidth="420" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.chainwatch.ui.UsersController">
+    <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+    <Label text="Manage Users" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+    <TableView fx:id="userTable" prefHeight="200">
+        <columns>
+            <TableColumn fx:id="usernameCol" text="Username" prefWidth="200"/>
+            <TableColumn fx:id="roleCol" text="Role" prefWidth="140"/>
+        </columns>
+    </TableView>
+    <HBox spacing="8">
+        <TextField fx:id="usernameField" promptText="Username" prefWidth="120"/>
+        <PasswordField fx:id="passwordField" promptText="Password" prefWidth="120"/>
+        <ComboBox fx:id="roleBox" prefWidth="110"/>
+    </HBox>
+    <HBox spacing="8">
+        <Button text="Add" onAction="#onAdd"/>
+        <Button text="Remove" onAction="#onRemove"/>
+        <Button text="Close" onAction="#onClose"/>
+    </HBox>
+</VBox>
