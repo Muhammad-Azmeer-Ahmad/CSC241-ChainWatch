@@ -38,3 +38,15 @@
 .sev-high     { -fx-text-fill: white; -fx-background-color: #dc2626; -fx-font-weight: bold; }
 .sev-medium   { -fx-text-fill: white; -fx-background-color: #f59e0b; -fx-font-weight: bold; }
 .sev-low      { -fx-text-fill: white; -fx-background-color: #16a34a; -fx-font-weight: bold; }
+
+.cw-toolbar .button { -fx-cursor: hand; }
+.cw-toolbar .button:hover { -fx-background-color: #e2e8f0; }
+.button:disabled { -fx-opacity: 0.5; }
+
+.table-row-cell:odd { -fx-background-color: #f8fafc; }
+.table-row-cell:even { -fx-background-color: white; }
+.table-row-cell:hover { -fx-background-color: #e0f2fe; }
+.table-row-cell:selected { -fx-background-color: #bfdbfe; }
+
+.list-cell:hover { -fx-background-color: #e0f2fe; }
+.list-cell:selected { -fx-background-color: #bfdbfe; -fx-text-fill: black; }

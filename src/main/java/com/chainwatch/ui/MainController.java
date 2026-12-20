@@ -121,6 +121,12 @@ public class MainController {
         typeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getType()));
         rawCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getRawLine()));
         eventTable.setItems(filteredEvents);
+        importButton.setTooltip(new Tooltip("Import a log file (choose AUTH or WEB first)"));
+        logTypeBox.setTooltip(new Tooltip("Type of the log file you are about to import"));
+        exportButton.setTooltip(new Tooltip("Save the incidents as a TXT or CSV report"));
+        manageUsersButton.setTooltip(new Tooltip("Add or remove users (admin only)"));
+        clearSessionButton.setTooltip(new Tooltip("Clear imported events. Saved incidents stay in the database"));
+        logoutButton.setTooltip(new Tooltip("Return to the login screen"));
         statusLabel.setText("Choose a log type and import a log file.");
     }
 

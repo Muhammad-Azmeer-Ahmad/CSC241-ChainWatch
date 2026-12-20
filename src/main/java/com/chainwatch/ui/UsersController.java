@@ -78,7 +78,11 @@ public class UsersController {
 
     @FXML
     private void onClose() {
-        ((Stage) userTable.getScene().getWindow()).close();
+        try {
+            ((Stage) userTable.getScene().getWindow()).close();
+        } catch (Exception e) {
+            showError("Could not close the window", e.getMessage());
+        }
     }
 
     private void refresh() {
