@@ -1,3 +1,4 @@
+// src/main/java/com/chainwatch/ui/LoginController.java
 package com.chainwatch.ui;
 
 import com.chainwatch.model.User;
@@ -13,7 +14,6 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.net.URL;
 
 public class LoginController {
     private final UserManager userManager = new UserManager();
@@ -58,10 +58,7 @@ public class LoginController {
 
             Stage stage = (Stage) usernameField.getScene().getWindow();
             Scene scene = new Scene(root, stage.getScene().getWidth(), stage.getScene().getHeight());
-            URL cssUrl = getClass().getResource("/com/chainwatch/ui/styles.css");
-            if (cssUrl != null) {
-                scene.getStylesheets().add(cssUrl.toExternalForm());
-            }
+            ThemeManager.apply(scene);
             stage.setScene(scene);
         } catch (IOException e) {
             showError("Navigation Error", "Could not load the main screen.");
@@ -73,6 +70,7 @@ public class LoginController {
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
+        ThemeManager.applyToDialog(alert.getDialogPane());
         alert.showAndWait();
     }
 }

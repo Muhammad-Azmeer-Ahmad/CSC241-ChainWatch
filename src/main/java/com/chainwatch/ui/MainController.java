@@ -1,3 +1,4 @@
+// src/main/java/com/chainwatch/ui/MainController.java
 package com.chainwatch.ui;
 
 import com.chainwatch.model.*;
@@ -146,6 +147,11 @@ public class MainController {
         boolean sidebarOpen = prefs.getBoolean(PREF_SIDEBAR_OPEN, true);
         applySidebarVisibility(sidebarOpen);
 
+        if (themeToggle != null) {
+            updateThemeToggleLabel();
+            themeToggle.setOnAction(e -> onToggleTheme());
+        }
+
         statusLabel.setText("Choose a log type and import a log file.");
     }
 
@@ -159,12 +165,27 @@ public class MainController {
             manageUsersButton.setVisible(false);
             manageUsersButton.setManaged(false);
         }
+        updateThemeToggleLabel();
         registerSidebarShortcut();
         try {
             showIncidents(incidentManager.loadSaved());
             statusLabel.setText("Loaded " + incidents.size() + " saved incidents.");
         } catch (Exception e) {
             showError("Could not load saved incidents", e.getMessage());
+        }
+    }
+
+    private void onToggleTheme() {
+        ThemeManager.setDark(!ThemeManager.isDark());
+        updateThemeToggleLabel();
+        if (themeToggle != null && themeToggle.getScene() != null) {
+            ThemeManager.apply(themeToggle.getScene());
+        }
+    }
+
+    private void updateThemeToggleLabel() {
+        if (themeToggle != null) {
+            themeToggle.setText(ThemeManager.isDark() ? "Light mode" : "Dark mode");
         }
     }
 
@@ -285,7 +306,7 @@ public class MainController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/chainwatch/ui/login.fxml"));
             Parent root = loader.load();
             Scene scene = new Scene(root, w, h);
-            scene.getStylesheets().add(getClass().getResource("/com/chainwatch/ui/styles.css").toExternalForm());
+            ThemeManager.apply(scene);
             stage.setScene(scene);
         } catch (Exception e) {
             showError("Logout failed", e.getMessage());
@@ -415,7 +436,7 @@ public class MainController {
             controller.setCurrentUsername(user.getUsername());
 
             Scene scene = new Scene(root);
-            scene.getStylesheets().add(getClass().getResource("/com/chainwatch/ui/styles.css").toExternalForm());
+            ThemeManager.apply(scene);
             Stage dialog = new Stage();
             dialog.setTitle("Manage Users");
             dialog.initModality(Modality.APPLICATION_MODAL);
@@ -450,6 +471,7 @@ public class MainController {
         alert.setTitle(title);
         alert.setHeaderText(title);
         alert.setContentText(message == null ? "Something went wrong." : message);
+        ThemeManager.applyToDialog(alert.getDialogPane());
         alert.showAndWait();
     }
 }
